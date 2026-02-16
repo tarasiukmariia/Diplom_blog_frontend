@@ -30,7 +30,7 @@ const AnimateOnView: React.FC<AnimateOnViewProps> = ({ children, className = '',
     <div
       ref={ref}
       className={
-        `transition-all duration-700 ease-out will-change-transform opacity-0 translate-y-8 ` +
+        `transition-opacity duration-700 ease-out will-change-transform opacity-0 translate-y-8 ` +
         (visible ? 'opacity-100 translate-y-0' : '') +
         (className ? ` ${className}` : '')
       }

@@ -17,20 +17,14 @@ const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, class
   return (
     <Wrapper
       {...wrapperProps}
-      className={`block p-6 bg-surface shadow-sm transition-transform hover:shadow-md dark:bg-surface-dark dark:shadow-[0_1px_6px_0_rgba(164,143,122,0.10)] dark:hover:shadow-[0_2px_12px_0_rgba(164,143,122,0.15)] border border-transparent hover:border-primary dark:hover:border-primary ${className}`}
-      style={{
-        borderRadius: '8px',
-        transition: 'box-shadow 0.3s cubic-bezier(.4,0,.2,1), border-color 0.3s cubic-bezier(.4,0,.2,1)',
-        ...(href ? { textDecoration: 'none' } : {})
-      }}
+      className={`block p-6 bg-surface shadow-sm transition-shadow hover:shadow-md dark:bg-surface-dark dark:shadow-[0_1px_6px_0_rgba(164,143,122,0.10)] dark:hover:shadow-[0_2px_12px_0_rgba(164,143,122,0.15)] border border-transparent hover:border-primary dark:hover:border-primary rounded-[8px] ${className}`}
     >
       {imageUrl && (
         <div className="-m-6 mb-4">
           <img
             src={imageUrl}
             alt={title}
-            className="w-full h-48 object-cover rounded-t-[8px]"
-            style={{ display: 'block' }}
+            className="w-full h-48 object-cover rounded-t-[8px] block"
           />
         </div>
       )}

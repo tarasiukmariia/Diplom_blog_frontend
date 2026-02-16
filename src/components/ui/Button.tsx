@@ -6,7 +6,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  "px-4 py-2 rounded font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2";
+  "px-4 py-2 rounded font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-transparent";
 
 const variants = {
   primary:
@@ -30,24 +30,21 @@ const Button: React.FC<ButtonProps> = ({
       (disabled ? "opacity-60" : "cursor-pointer")
     }
     disabled={disabled}
-    style={{ outline: "none", boxShadow: "none" }}
     {...props}
   >
     {variant === "ghost" ? (
       <span
-        className="absolute left-0 bottom-0 h-0.5 w-0 group-hover:w-full transition-all duration-500 z-0 bg-primary"
-        style={{ transitionProperty: 'width' }}
+        className="absolute left-0 bottom-0 h-0.5 w-0 group-hover:w-full transition-[width] duration-500 z-0 bg-primary"
       />
     ) : (
       <span
-        className={`absolute left-0 top-0 h-full w-0 group-hover:w-full transition-all duration-500 z-0 ${
+        className={`absolute left-0 top-0 h-full w-0 group-hover:w-full transition-[width] duration-500 z-0 ${
           variant === "primary"
             ? "bg-primary-hover"
             : variant === "outline"
             ? "bg-primary"
             : ""
         }`}
-        style={{ transitionProperty: 'width' }}
       />
     )}
     <span className="relative z-10">{children}</span>

@@ -55,11 +55,10 @@ const HomePage = () => {
           <div className="text-center text-text-muted text-lg py-16">Пости не знайдено</div>
         ) : (
           <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-8"
-            style={{ gridAutoRows: "1fr" }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-8 auto-rows-fr"
           >
             {filteredPosts.map((post, idx) => (
-              <div key={post.slug} style={{ minWidth: 290 }}>
+              <div key={post.slug} className="min-w-[290px]">
                 <AnimateOnView delay={(idx % 4) * 100}>
                   <PostCard
                     title={post.title}

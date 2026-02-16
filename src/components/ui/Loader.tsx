@@ -7,11 +7,10 @@ interface LoaderProps {
 
 const Loader: React.FC<LoaderProps> = ({ size = 32, color }) => (
   <svg
-    className="animate-spin mx-auto"
+    className="animate-spin mx-auto block"
     width={size}
     height={size}
     viewBox="0 0 50 50"
-    style={{ display: 'block' }}
   >
     <circle
       cx="25"
