@@ -6,15 +6,15 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  "px-4 py-2 rounded font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-transparent";
+  "px-4 py-2 rounded font-semibold transition-colors duration-200 focus:outline-none focus:ring-0 focus:ring-offset-0 focus:ring-transparent dark:focus:ring-transparent";
 
 const variants = {
   primary:
-    "bg-primary text-text-light focus:ring-primary dark:bg-primary dark:focus:ring-primary",
+    "bg-primary text-text-light dark:bg-primary",
   outline:
-    "border border-primary text-primary bg-transparent focus:ring-primary dark:border-primary dark:text-primary",
+    "border border-primary text-primary bg-transparent dark:border-primary dark:text-primary",
   ghost:
-    "bg-transparent text-primary focus:ring-primary dark:text-primary",
+    "bg-transparent text-primary dark:text-primary",
 };
 
 const Button: React.FC<ButtonProps> = ({
