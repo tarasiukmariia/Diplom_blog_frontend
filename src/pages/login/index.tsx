@@ -1,5 +1,6 @@
 import AuthLayout from "../../layouts/auth/AuthLayout";
 import LoginForm from "./components/LoginForm";
+import { Link } from "react-router-dom";
 
 const LoginPage = () => {
   return (
@@ -12,11 +13,15 @@ const LoginPage = () => {
             <circle cx="16" cy="13" r="3" fill="var(--color-primary)" />
           </svg>
         </div>
-        <h1 className="text-3xl font-bold text-primary dark:text-primary mb-1">Welcome Back</h1>
-        <p className="text-text-muted dark:text-text-muted-dark text-center text-base">Sign in to your account to continue</p>
+        <h1 className="text-3xl font-bold text-primary dark:text-primary mb-1">З поверненням!</h1>
+        <p className="text-text-muted dark:text-text-muted-dark text-center text-base">Увійдіть у свій акаунт, щоб продовжити</p>
       </div>
       <div className="w-full mt-2">
         <LoginForm />
+      </div>
+      <div className="mt-4 text-center w-full">
+        <span className="text-sm text-text-muted dark:text-text-muted-dark">Ще не маєте акаунта? </span>
+        <Link to="/register" className="text-primary hover:underline font-semibold">Зареєструватися</Link>
       </div>
     </AuthLayout>
   );
