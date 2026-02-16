@@ -30,6 +30,11 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
+        <Link to="/login">
+          <Button variant="outline" className="px-3 py-2">
+            Увійти
+          </Button>
+        </Link>
         {!sidebarOpen && <ThemeSwitcher />}
       </div>
       <div className="md:hidden flex items-center">
@@ -58,6 +63,11 @@ const Navbar = () => {
         <Link to="/gallery" onClick={() => setSidebarOpen(false)}>
           <Button variant="ghost" className="w-full justify-start">
             Галерея
+          </Button>
+        </Link>
+        <Link to="/login" onClick={() => setSidebarOpen(false)}>
+          <Button variant="primary" className="w-full justify-start">
+            Увійти
           </Button>
         </Link>
         {sidebarOpen && <ThemeSwitcher />}

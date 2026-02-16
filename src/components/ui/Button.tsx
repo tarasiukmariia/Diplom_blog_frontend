@@ -12,7 +12,7 @@ const variants = {
   primary:
     "bg-primary text-text-light dark:bg-primary",
   outline:
-    "border border-primary text-primary bg-transparent dark:border-primary dark:text-primary",
+    "border border-primary text-primary bg-transparent dark:border-primary dark:text-primary hover:text-text-light",
   ghost:
     "bg-transparent text-primary dark:text-primary",
 };

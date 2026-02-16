@@ -33,7 +33,7 @@ const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, class
       <p className="text-text-muted dark:text-text-muted-dark mb-4">{excerpt}</p>
       <div className="flex gap-3 mt-2">
         <Button>Читати</Button>
-        <Button variant="outline" className="hover:text-text-light">Зберегти</Button>
+        <Button variant="outline">Зберегти</Button>
       </div>
     </Wrapper>
   );
