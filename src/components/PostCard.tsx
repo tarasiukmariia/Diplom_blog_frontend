@@ -9,15 +9,22 @@ interface PostCardProps {
   href?: string;
   className?: string;
   imageUrl?: string;
+  date?: string;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, className = '', imageUrl }) => {
+const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, className = '', imageUrl, date }) => {
   const Wrapper: React.ElementType = href ? Link : 'div';
   const wrapperProps = href ? { to: href } : {};
+  const handleCopy = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (href) {
+      navigator.clipboard.writeText(window.location.origin + href);
+    }
+  };
   return (
     <Wrapper
       {...wrapperProps}
-      className={`block p-6 bg-surface shadow-sm border border-transparent rounded-[8px] transition-[box-shadow,border-color] duration-300 hover:shadow-md hover:border-primary dark:bg-surface-dark dark:shadow-[0_1px_6px_0_rgba(164,143,122,0.10)] dark:hover:shadow-[0_2px_12px_0_rgba(164,143,122,0.15)] dark:hover:border-primary ${className}`}
+      className={`block p-6 pb-4 bg-surface shadow-sm border border-transparent rounded-[8px] transition-[box-shadow,border-color] duration-300 hover:shadow-md hover:border-primary dark:bg-surface-dark dark:shadow-[0_1px_6px_0_rgba(164,143,122,0.10)] dark:hover:shadow-[0_2px_12px_0_rgba(164,143,122,0.15)] dark:hover:border-primary ${className}`}
     >
       {imageUrl && (
         <div className="-m-6 mb-4">
@@ -33,8 +40,9 @@ const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, class
       <p className="text-text-muted dark:text-text-muted-dark mb-4">{excerpt}</p>
       <div className="flex gap-3 mt-2">
         <Button>Читати</Button>
-        <Button variant="outline">Зберегти</Button>
+        <Button variant="outline" onClick={handleCopy}>Поширити</Button>
       </div>
+      {date && <div className="mt-3 text-xs text-text-muted dark:text-text-muted-dark italic">Опубліковано: {date}</div>}
     </Wrapper>
   );
 };

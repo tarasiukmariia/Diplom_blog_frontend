@@ -27,6 +27,7 @@ const HomePage = () => {
     title: `Post Title ${i + 1}`,
     excerpt: `Це короткий опис для поста номер ${i + 1}.`,
     author: `Автор ${i + 1}`,
+    date: `2025-09-${(i % 30 + 1).toString().padStart(2, '0')}`,
   }));
 
   const filteredPosts = posts.filter(
@@ -66,6 +67,7 @@ const HomePage = () => {
                     author={post.author}
                     href={`/post/${post.slug}`}
                     imageUrl="https://picsum.photos/200/300"
+                    date={post.date}
                   />
                 </AnimateOnView>
               </div>
