@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Button from './ui/Button';
+import toast from 'react-hot-toast';
 
 interface PostCardProps {
   title: string;
@@ -19,6 +20,7 @@ const PostCard: React.FC<PostCardProps> = ({ title, excerpt, author, href, class
     e.preventDefault();
     if (href) {
       navigator.clipboard.writeText(window.location.origin + href);
+      toast.success('Посилання скопійовано!');
     }
   };
   return (
