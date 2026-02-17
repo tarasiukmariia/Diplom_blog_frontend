@@ -11,7 +11,7 @@ const featuredPosts = [
       "Дізнайтеся про найгарячіші тренди макіяжу цього року та як їх повторити вдома!",
     imageUrl:
       "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
-    href: "/blog/post-1",
+    href: "/post/post-1",
     author: "Олена",
     date: "2025-09-10",
   },
@@ -21,7 +21,7 @@ const featuredPosts = [
       "Секрети догляду за шкірою від професійного візажиста. Що потрібно знати кожній дівчині?",
     imageUrl:
       "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
-    href: "/blog/post-2",
+    href: "/post/post-2",
     author: "Олена",
     date: "2025-09-08",
   },
@@ -31,7 +31,7 @@ const featuredPosts = [
       "Покрокова інструкція для створення природного та стійкого макіяжу на щодень.",
     imageUrl:
       "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80",
-    href: "/blog/post-3",
+    href: "/post/post-3",
     author: "Олена",
     date: "2025-09-05",
   },

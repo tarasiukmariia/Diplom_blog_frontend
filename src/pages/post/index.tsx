@@ -6,6 +6,7 @@ import CommentsSection from "./components/CommentsSection";
 import { ShareButton } from "../../components/ShareButton";
 import Breadcrumbs from "../../components/ui/Breadcrumbs";
 import AnimateOnView from "../../components/AnimateOnView";
+import { useEffect } from "react";
 
 const mockPost = {
   title: "Як створити сучасний блог на React",
@@ -35,6 +36,10 @@ const mockPost = {
 };
 
 const PostPage = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
+
   return (
     <MainLayout>
       <div className="max-w-5xl mx-auto p-0 sm:p-4">
