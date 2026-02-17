@@ -17,9 +17,9 @@ const Navbar = () => {
         </Link>
       </div>
       <div className="hidden md:flex space-x-2 items-center">
-        <Link to="/">
+        <Link to="/blog">
           <Button variant="ghost" className="px-3 py-2">
-            Головна
+            Блог
           </Button>
         </Link>
         <Link to="/about">
@@ -52,9 +52,9 @@ const Navbar = () => {
         </Button>
       </div>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
-        <Link to="/" onClick={() => setSidebarOpen(false)}>
+        <Link to="/blog" onClick={() => setSidebarOpen(false)}>
           <Button variant="ghost" className="w-full justify-start">
-            Головна
+            Блог
           </Button>
         </Link>
         <Link to="/about" onClick={() => setSidebarOpen(false)}>
