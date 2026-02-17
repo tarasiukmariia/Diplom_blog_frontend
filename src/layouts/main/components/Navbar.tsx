@@ -10,9 +10,11 @@ const Navbar = () => {
   return (
     <nav className="bg-surface shadow-md py-4 px-6 flex items-center justify-between dark:bg-surface-dark">
       <div className="flex items-center">
-        <div className="text-2xl font-bold text-primary dark:text-primary">
-          MyBlog
-        </div>
+        <Link to="/">
+          <div className="text-2xl font-bold text-primary dark:text-primary">
+            MyBlog
+          </div>
+        </Link>
       </div>
       <div className="hidden md:flex space-x-2 items-center">
         <Link to="/">
