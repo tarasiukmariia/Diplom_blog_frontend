@@ -5,6 +5,7 @@ import LoginPage from "./pages/login";
 import RegisterPage from "./pages/register";
 import PostPage from "./pages/post";
 import HomePage from "./pages/home";
+import AboutMePage from "./pages/about-me";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/blog" element={<BlogPage />} />
+          <Route path="/about" element={<AboutMePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/post/:slug" element={<PostPage />} />
