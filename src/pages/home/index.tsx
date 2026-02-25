@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PostCard from "../../components/PostCard";
 import Button from "../../components/ui/Button";
 import AnimateOnView from "../../components/AnimateOnView";
+import Seo from "../../components/Seo";
 
 const featuredPosts = [
   {
@@ -40,6 +41,12 @@ const featuredPosts = [
 const HomePage = () => {
   return (
     <MainLayout>
+      <Seo
+        title="Головна | Блог візажиста Марії"
+        description="Натхнення, поради та тренди макіяжу від професіонала. Відкрийте для себе світ краси разом з Марією!"
+        image="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80"
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+      />
       <section className="relative bg-surface dark:bg-surface-dark min-h-[60vh] flex flex-col justify-center items-center text-center py-20 px-4">
         <div className="absolute inset-0 bg-gradient-to-b from-primary-light/30 to-transparent pointer-events-none" />
         <AnimateOnView delay={0}>

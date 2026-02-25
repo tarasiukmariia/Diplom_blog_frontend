@@ -1,10 +1,16 @@
 import AuthLayout from "../../layouts/auth/AuthLayout";
 import LoginForm from "./components/LoginForm";
 import { Link } from "react-router-dom";
+import Seo from "../../components/Seo";
 
 const LoginPage = () => {
   return (
     <AuthLayout>
+      <Seo
+        title="Увійти | Блог візажиста Олени"
+        description="Увійдіть у свій акаунт, щоб залишати коментарі, зберігати улюблені пости та користуватися всіма можливостями блогу."
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+      />
       <div className="mb-6 flex flex-col items-center">
         <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center mb-3 shadow-md">
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none">

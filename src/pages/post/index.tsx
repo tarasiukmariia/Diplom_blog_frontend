@@ -7,6 +7,7 @@ import { ShareButton } from "../../components/ShareButton";
 import Breadcrumbs from "../../components/ui/Breadcrumbs";
 import AnimateOnView from "../../components/AnimateOnView";
 import { useEffect } from "react";
+import Seo from "../../components/Seo";
 
 const mockPost = {
   title: "Як створити сучасний блог на React",
@@ -42,6 +43,13 @@ const PostPage = () => {
 
   return (
     <MainLayout>
+      <Seo
+        title={mockPost.title + " | Блог візажиста Марії"}
+        description={mockPost.content.split("\n").find(line => line && !line.startsWith('#') && !line.startsWith('>'))?.slice(0, 150) || mockPost.title}
+        image={mockPost.imageUrl}
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+        type="article"
+      />
       <div className="max-w-5xl mx-auto p-0 sm:p-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
           <Breadcrumbs

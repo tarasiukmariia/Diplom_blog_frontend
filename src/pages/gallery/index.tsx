@@ -2,6 +2,7 @@ import { useState } from "react";
 import MainLayout from "../../layouts/main/MainLayout";
 import AnimateOnView from "../../components/AnimateOnView";
 import Popup from "../../components/Popup";
+import Seo from "../../components/Seo";
 
 const images = [
   "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
@@ -23,6 +24,12 @@ const GalleryPage = () => {
 
   return (
     <MainLayout>
+      <Seo
+        title="Галерея робіт | Візажист Марія"
+        description="Галерея робіт візажиста Марії. Приклади макіяжу, натхнення та улюблені образи."
+        image={images[0]}
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+      />
       <section className="relative bg-surface dark:bg-surface-dark min-h-[60vh] py-20 px-4">
         <AnimateOnView delay={0}>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-primary mb-10 text-center drop-shadow-lg">

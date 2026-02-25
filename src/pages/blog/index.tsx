@@ -4,6 +4,7 @@ import PostCard from "../../components/PostCard";
 import AnimateOnView from "../../components/AnimateOnView";
 import FilterSort from "./components/FilterSort";
 import Loader from "../../components/ui/Loader";
+import Seo from "../../components/Seo";
 
 const BlogPage = () => {
   const [search, setSearch] = useState("");
@@ -38,6 +39,11 @@ const BlogPage = () => {
 
   return (
     <MainLayout>
+      <Seo
+        title="Блог | Візажист Марія"
+        description="Читайте корисні статті, поради, огляди та тренди макіяжу від професійного візажиста Марії."
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+      />
       <div className="max-w-screen-2xl mx-auto p-4">
         <FilterSort
           search={search}
