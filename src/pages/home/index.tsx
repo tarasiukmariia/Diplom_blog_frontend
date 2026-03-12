@@ -4,41 +4,24 @@ import PostCard from "../../components/PostCard";
 import Button from "../../components/ui/Button";
 import AnimateOnView from "../../components/AnimateOnView";
 import Seo from "../../components/Seo";
-
-const featuredPosts = [
-  {
-    title: "10 Trendy Makeup Looks for 2025",
-    excerpt:
-      "Дізнайтеся про найгарячіші тренди макіяжу цього року та як їх повторити вдома!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
-    href: "/post/post-1",
-    author: "Олена",
-    date: "2025-09-10",
-  },
-  {
-    title: "Поради для ідеальної шкіри",
-    excerpt:
-      "Секрети догляду за шкірою від професійного візажиста. Що потрібно знати кожній дівчині?",
-    imageUrl:
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
-    href: "/post/post-2",
-    author: "Олена",
-    date: "2025-09-08",
-  },
-  {
-    title: "Мій улюблений макіяж на кожен день",
-    excerpt:
-      "Покрокова інструкція для створення природного та стійкого макіяжу на щодень.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80",
-    href: "/post/post-3",
-    author: "Олена",
-    date: "2025-09-05",
-  },
-];
+import { useGetApiPosts } from "../../api/posts/posts";
+import type { Post } from "../../api/blogAPI.schemas";
+import Loader from "../../components/ui/Loader";
 
 const HomePage = () => {
+  const {
+    data: response,
+    isLoading,
+    error,
+  } = useGetApiPosts({
+    limit: 3,
+    sort: "date-desc",
+  });
+
+  const posts = response?.data.posts || [];
+
+  console.log("API Response:", posts);
+
   return (
     <MainLayout>
       <Seo
@@ -101,20 +84,36 @@ const HomePage = () => {
               Останні пости
             </h2>
           </AnimateOnView>
-          <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-            {featuredPosts.map((post, idx) => (
-              <AnimateOnView key={post.href} delay={idx * 100}>
-                <PostCard
-                  title={post.title}
-                  excerpt={post.excerpt}
-                  author={post.author}
-                  href={post.href}
-                  imageUrl={post.imageUrl}
-                  date={post.date}
-                />
-              </AnimateOnView>
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex justify-center">
+              <Loader />
+            </div>
+          ) : error ? (
+            <div className="flex justify-center">
+              <p className="text-red-500">
+                Не вдалося завантажити пости. Спробуйте пізніше.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 items-stretch">
+              {posts.map((post: Post, idx: number) => (
+                <AnimateOnView key={post.slug} delay={idx * 100}>
+                  <PostCard
+                    title={post.title || "Без назви"}
+                    excerpt={post.excerpt || "Опис відсутній"}
+                    author={post.authorUsername || "Автор невідомий"}
+                    href={`/post/${post.slug}`}
+                    imageUrl={post.imageUrl}
+                    date={
+                      post.date
+                        ? new Date(post.date).toLocaleDateString()
+                        : "Дата невідома"
+                    }
+                  />
+                </AnimateOnView>
+              ))}
+            </div>
+          )}
           <div className="text-center mt-10">
             <AnimateOnView delay={200}>
               <Link to="/blog">

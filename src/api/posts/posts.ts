@@ -23,6 +23,7 @@ import type {
 
 import type {
   CreatePostRequest,
+  GetApiPosts200,
   GetApiPostsParams,
   Post,
 } from "../blogAPI.schemas";
@@ -125,7 +126,7 @@ export const getApiPosts = (
   params?: GetApiPostsParams,
   signal?: AbortSignal,
 ) => {
-  return customInstance<Post[]>({
+  return customInstance<GetApiPosts200>({
     url: `/api/posts`,
     method: "GET",
     params,

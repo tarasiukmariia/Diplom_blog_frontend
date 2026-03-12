@@ -189,3 +189,9 @@ export const GetApiPostsSort = {
   "title-asc": "title-asc",
   "title-desc": "title-desc",
 } as const;
+
+export type GetApiPosts200 = {
+  posts?: Post[];
+  /** Total number of posts */
+  total?: number;
+};
