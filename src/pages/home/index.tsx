@@ -95,7 +95,7 @@ const HomePage = () => {
               </p>
             </div>
           ) : (
-            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
               {posts.map((post: Post, idx: number) => (
                 <AnimateOnView key={post.slug} delay={idx * 100}>
                   <PostCard
