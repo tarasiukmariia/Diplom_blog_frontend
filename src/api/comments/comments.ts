@@ -24,7 +24,7 @@ export const postApiComments = (
   createCommentRequest: CreateCommentRequest,
   signal?: AbortSignal,
 ) => {
-  return customInstance<Comment>({
+  return customInstance<Comment[]>({
     url: `/api/comments`,
     method: "POST",
     headers: { "Content-Type": "application/json" },

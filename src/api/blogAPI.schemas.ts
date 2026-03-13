@@ -50,13 +50,23 @@ export interface Post {
   comments?: Comment[];
 }
 
+/**
+ * ID of the user who authored the comment
+ */
+export type CommentAuthor = {
+  /** User ID */
+  id?: string;
+  /** Username of the author */
+  username?: string;
+};
+
 export interface Comment {
   /** Comment ID */
   id?: string;
   /** Comment content */
   content?: string;
   /** ID of the user who authored the comment */
-  author?: string;
+  author?: CommentAuthor;
   /** ID of the post the comment is associated with */
   post?: string;
   /** Timestamp when the comment was created */
