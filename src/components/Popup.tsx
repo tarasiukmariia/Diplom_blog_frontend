@@ -24,7 +24,7 @@ const Popup: React.FC<PopupProps> = ({ open, onClose, children }) => {
         onClick={e => e.stopPropagation()}
       >
         <button
-          className="absolute top-2 right-2 z-10 bg-black/60 text-white rounded-full w-9 h-9 flex items-center justify-center hover:bg-black/80 transition-colors"
+          className="absolute top-2 right-2 z-10 bg-black/60 text-white rounded-full w-9 h-9 flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
           onClick={onClose}
           aria-label="Закрити"
         >
