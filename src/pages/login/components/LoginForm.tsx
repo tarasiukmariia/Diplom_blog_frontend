@@ -1,12 +1,17 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { zodResolver } from '@hookform/resolvers/zod'
+import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "../../../components/ui/Button";
 import TextField from "../../../components/ui/TextField";
+import { usePostApiAuthLogin } from "../../../api/auth/auth";
+import toast from "react-hot-toast";
+import Loader from "../../../components/ui/Loader";
 
 const schema = z.object({
   email: z.string().email({ message: "Enter a valid email" }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters" }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
 });
 
 type LoginFormValues = z.infer<typeof schema>;
@@ -15,13 +20,26 @@ const LoginForm = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(schema),
   });
 
+  const { mutate: login, isPending } = usePostApiAuthLogin({
+    mutation: {
+      onSuccess: () => {
+        // Handle successful login
+      },
+      onError: () => {
+        toast.error(
+          "Помилка при вході. Перевірте свої дані та спробуйте ще раз."
+        );
+      },
+    },
+  });
+
   const onSubmit = (data: LoginFormValues) => {
-    alert(JSON.stringify(data, null, 2));
+    login({ data: { email: data.email, password: data.password } });
   };
 
   return (
@@ -40,8 +58,8 @@ const LoginForm = () => {
         {...register("password")}
         error={errors.password?.message}
       />
-      <Button type="submit" className="w-full mt-2" disabled={isSubmitting}>
-        Sign In
+      <Button type="submit" className="w-full mt-2" disabled={isPending}>
+        {isPending ? <Loader size={24} /> : "Sign In"}
       </Button>
     </form>
   );
