@@ -5,6 +5,8 @@ import { usePostApiComments } from "../../../api/comments/comments";
 import Loader from "../../../components/ui/Loader";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
+import { useAuthStore } from "../../../store/auth";
 
 interface CommentsSectionProps {
   postId: string;
@@ -40,6 +42,8 @@ const CommentsSection = ({ postId, initialComments }: CommentsSectionProps) => {
     }
   };
 
+  const { accessToken } = useAuthStore();
+
   return (
     <section className="mt-16">
       <h3 className="text-xl font-bold text-primary mb-4">Коментарі</h3>
@@ -63,19 +67,30 @@ const CommentsSection = ({ postId, initialComments }: CommentsSectionProps) => {
           </div>
         ))}
       </div>
-      <form className="mt-8 flex flex-col gap-3" onSubmit={handlePostComment}>
-        <Textarea
-          minLength={0}
-          className=""
-          textareaClassName="min-h-[80px] resize-none rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-light focus:outline-none focus:border-primary"
-          placeholder="Залиште свій коментар..."
-          value={commentInput}
-          onChange={handleCommentInputChange}
-        />
-        <Button className="self-end" type="submit" disabled={isPending}>
-          {isPending ? <Loader size={16} color="#f3f4f6" /> : "Надіслати"}
-        </Button>
-      </form>
+      {accessToken ? (
+        <form className="mt-8 flex flex-col gap-3" onSubmit={handlePostComment}>
+          <Textarea
+            minLength={0}
+            className=""
+            textareaClassName="min-h-[80px] resize-none rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-light focus:outline-none focus:border-primary"
+            placeholder="Залиште свій коментар..."
+            value={commentInput}
+            onChange={handleCommentInputChange}
+          />
+          <Button className="self-end" type="submit" disabled={isPending}>
+            {isPending ? <Loader size={16} color="#f3f4f6" /> : "Надіслати"}
+          </Button>
+        </form>
+      ) : (
+        <div className="mt-8 text-center">
+          <p className="text-text-muted dark:text-text-muted-dark mb-4">
+            Щоб залишити коментар, будь ласка, увійдіть у свій акаунт.
+          </p>
+          <Link to="/login">
+            <Button variant="primary">Логін</Button>
+          </Link>
+        </div>
+      )}
     </section>
   );
 };

@@ -20,8 +20,6 @@ const HomePage = () => {
 
   const posts = response?.data.posts || [];
 
-  console.log("API Response:", posts);
-
   return (
     <MainLayout>
       <Seo

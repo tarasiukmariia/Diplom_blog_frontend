@@ -5,15 +5,26 @@ import Button from "../../../components/ui/Button";
 import Sidebar from "../../../components/Sidebar";
 import { useGetApiUserMe } from "../../../api/users/users";
 import { useAuthStore } from "../../../store/auth";
+import { useLogout } from "../../../hooks/useLogout";
+import Loader from "../../../components/ui/Loader";
+import axios from "axios";
 
 const Navbar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { accessToken, clear } = useAuthStore();
+  const { accessToken } = useAuthStore();
   const { data: user, isLoading } = useGetApiUserMe({
     query: {
-      enabled: !!accessToken,
+      retry: (failureCount, error) => {
+        if (failureCount > 1) return false;
+        if (axios.isAxiosError(error) && error.response?.status === 500) {
+          return true;
+        }
+        return false;
+      },
+      refetchOnWindowFocus: false,
     },
   });
+  const logout = useLogout();
 
   return (
     <nav className="bg-surface shadow-md py-4 px-6 flex items-center justify-between dark:bg-surface-dark">
@@ -40,14 +51,18 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
-        {accessToken && !isLoading ? (
+        {user?.data?.username && accessToken ? (
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-primary dark:text-primary">
-              {user?.data?.username || "User"}
-            </span>
-            <Button variant="outline" className="px-3 py-2" onClick={clear}>
-              Вийти
+            <Button
+              variant="outline"
+              onClick={() => logout.mutate()}
+              disabled={logout.status === "pending"}
+            >
+              {logout.status === "pending" ? <Loader size={16} /> : "Вийти"}
             </Button>
+            <span className="text-sm text-primary dark:text-primary bg-secondary dark:bg-secondary-dark px-3 py-1 rounded-lg shadow-md border border-primary/20">
+              {user.data.username}
+            </span>
           </div>
         ) : (
           <Link to="/login">
@@ -86,11 +101,30 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
-        <Link to="/login" onClick={() => setSidebarOpen(false)}>
-          <Button variant="primary" className="w-full justify-start">
-            Увійти
-          </Button>
-        </Link>
+        {accessToken && !isLoading ? (
+          <div className="flex flex-col space-y-2">
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={() => {
+                logout.mutate();
+                setSidebarOpen(false);
+              }}
+              disabled={logout.status === "pending"}
+            >
+              {logout.status === "pending" ? <Loader size={16} /> : "Вийти"}
+            </Button>
+            <span className="text-sm text-primary dark:text-primary bg-secondary dark:bg-secondary-dark px-3 py-1 rounded-lg shadow-md border border-primary/20 text-center">
+              {user?.data?.username || ""}
+            </span>
+          </div>
+        ) : (
+          <Link to="/login" onClick={() => setSidebarOpen(false)}>
+            <Button variant="primary" className="w-full justify-start">
+              Увійти
+            </Button>
+          </Link>
+        )}
         {sidebarOpen && <ThemeSwitcher />}
       </Sidebar>
     </nav>

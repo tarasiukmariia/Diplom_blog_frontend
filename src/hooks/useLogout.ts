@@ -1,0 +1,21 @@
+import { useAuthStore } from "../store/auth";
+import { useNavigate } from "react-router-dom";
+import { usePostApiAuthLogout } from "../api/auth/auth";
+import toast from "react-hot-toast";
+
+export const useLogout = () => {
+  const { clear } = useAuthStore();
+  const navigate = useNavigate();
+
+  return usePostApiAuthLogout({
+    mutation: {
+      onSuccess: () => {
+        clear();
+        navigate("/login");
+      },
+      onError: () => {
+        toast.error("Logout failed. Please try again.");
+      },
+    },
+  });
+};
