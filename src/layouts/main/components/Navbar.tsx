@@ -11,7 +11,7 @@ import axios from "axios";
 
 const Navbar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { accessToken } = useAuthStore();
+  const { accessToken, guestMode } = useAuthStore();
   const { data: user, isLoading } = useGetApiUserMe({
     query: {
       retry: (failureCount, error) => {
@@ -22,6 +22,7 @@ const Navbar = () => {
         return false;
       },
       refetchOnWindowFocus: false,
+      enabled: !guestMode,
     },
   });
   const logout = useLogout();

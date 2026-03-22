@@ -27,7 +27,7 @@ export const customInstance = async <T = unknown>(
   } catch (error) {
     if (
       axios.isAxiosError(error) &&
-      (error.response?.status === 403)
+      (error.response?.status === 401 || error.response?.status === 403)
     ) {
       try {
         const refreshResponse = await instance.post<{ accessToken: string }>(
