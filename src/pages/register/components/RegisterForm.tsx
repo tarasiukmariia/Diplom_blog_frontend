@@ -1,8 +1,12 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useNavigate } from "react-router-dom";
+import { usePostApiAuthRegister } from "../../../api/auth/auth";
+import toast from "react-hot-toast";
 import Button from "../../../components/ui/Button";
 import TextField from "../../../components/ui/TextField";
+import Loader from "../../../components/ui/Loader";
 
 const schema = z.object({
   name: z.string().min(2, { message: "Name is required" }),
@@ -18,15 +22,28 @@ type RegisterFormValues = z.infer<typeof schema>;
 
 const RegisterForm = () => {
   const {
-    register,
+    register: formRegister,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(schema),
   });
 
+  const navigate = useNavigate();
+  const { mutate: registerUser, isPending } = usePostApiAuthRegister({
+    mutation: {
+      onSuccess: () => {
+        toast.success("Registration successful! Redirecting to login...");
+        navigate("/login");
+      },
+      onError: () => {
+        toast.error("Registration failed. Please try again.");
+      },
+    },
+  });
+
   const onSubmit = (data: RegisterFormValues) => {
-    alert(JSON.stringify(data, null, 2));
+    registerUser({ data: { username: data.name, email: data.email, password: data.password, role: "reader" } });
   };
 
   return (
@@ -35,32 +52,32 @@ const RegisterForm = () => {
         label="Name"
         type="text"
         autoComplete="name"
-        {...register("name")}
+        {...formRegister("name")}
         error={errors.name?.message}
       />
       <TextField
         label="Email"
         type="email"
         autoComplete="email"
-        {...register("email")}
+        {...formRegister("email")}
         error={errors.email?.message}
       />
       <TextField
         label="Password"
         type="password"
         autoComplete="new-password"
-        {...register("password")}
+        {...formRegister("password")}
         error={errors.password?.message}
       />
       <TextField
         label="Confirm Password"
         type="password"
         autoComplete="new-password"
-        {...register("confirmPassword")}
+        {...formRegister("confirmPassword")}
         error={errors.confirmPassword?.message}
       />
-      <Button type="submit" className="w-full mt-2" disabled={isSubmitting}>
-        Sign Up
+      <Button type="submit" className="w-full mt-2" disabled={isSubmitting || isPending}>
+        {isPending ? <Loader size={24} /> : "Sign Up"}
       </Button>
     </form>
   );

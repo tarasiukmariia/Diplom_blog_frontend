@@ -6,6 +6,13 @@ import TextField from "../../../components/ui/TextField";
 import { usePostApiAuthLogin } from "../../../api/auth/auth";
 import toast from "react-hot-toast";
 import Loader from "../../../components/ui/Loader";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../../store/auth";
+import { AxiosError } from "axios";
+
+interface ErrorResponse {
+  errors?: Record<string, string>;
+}
 
 const schema = z.object({
   email: z.string().email({ message: "Enter a valid email" }),
@@ -25,15 +32,31 @@ const LoginForm = () => {
     resolver: zodResolver(schema),
   });
 
+  const navigate = useNavigate();
+  const setToken = useAuthStore((state) => state.setToken);
+
   const { mutate: login, isPending } = usePostApiAuthLogin({
     mutation: {
-      onSuccess: () => {
-        // Handle successful login
+      onSuccess: (data) => {
+        if (!data.data.token) {
+          toast.error("No token received");
+          return;
+        }
+        toast.success("Successfully logged in!");
+        setToken(data.data.token);
+        navigate("/");
       },
-      onError: () => {
-        toast.error(
-          "Помилка при вході. Перевірте свої дані та спробуйте ще раз."
-        );
+      onError: (error) => {
+        const axiosError = error as AxiosError<ErrorResponse>;
+        if (axiosError.response?.data?.errors) {
+          Object.entries(axiosError.response.data.errors).forEach(
+            ([field, message]) => {
+              toast.error(`${field}: ${message}`);
+            }
+          );
+        } else {
+          toast.error("Login failed. Please try again.");
+        }
       },
     },
   });

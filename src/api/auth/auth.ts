@@ -16,6 +16,7 @@ import type {
 import type {
   LoginRequest,
   LoginResponse,
+  PostApiAuthRefresh200,
   RegisterRequest,
   User,
 } from "../blogAPI.schemas";
@@ -183,6 +184,156 @@ export const usePostApiAuthLogin = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   const mutationOptions = getPostApiAuthLoginMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+/**
+ * @summary Refresh access and refresh tokens
+ */
+export const postApiAuthRefresh = (signal?: AbortSignal) => {
+  return customInstance<PostApiAuthRefresh200>({
+    url: `/api/auth/refresh`,
+    method: "POST",
+    signal,
+  });
+};
+
+export const getPostApiAuthRefreshMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiAuthRefresh>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiAuthRefresh>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["postApiAuthRefresh"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiAuthRefresh>>,
+    void
+  > = () => {
+    return postApiAuthRefresh();
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiAuthRefreshMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiAuthRefresh>>
+>;
+
+export type PostApiAuthRefreshMutationError = unknown;
+
+/**
+ * @summary Refresh access and refresh tokens
+ */
+export const usePostApiAuthRefresh = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiAuthRefresh>>,
+      TError,
+      void,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiAuthRefresh>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getPostApiAuthRefreshMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+/**
+ * @summary Logout user and clear refresh token
+ */
+export const postApiAuthLogout = (signal?: AbortSignal) => {
+  return customInstance<null>({
+    url: `/api/auth/logout`,
+    method: "POST",
+    signal,
+  });
+};
+
+export const getPostApiAuthLogoutMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiAuthLogout>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiAuthLogout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["postApiAuthLogout"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiAuthLogout>>,
+    void
+  > = () => {
+    return postApiAuthLogout();
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiAuthLogoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiAuthLogout>>
+>;
+
+export type PostApiAuthLogoutMutationError = unknown;
+
+/**
+ * @summary Logout user and clear refresh token
+ */
+export const usePostApiAuthLogout = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiAuthLogout>>,
+      TError,
+      void,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiAuthLogout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getPostApiAuthLogoutMutationOptions(options);
 
   return useMutation(mutationOptions, queryClient);
 };

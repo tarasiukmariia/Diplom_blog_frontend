@@ -160,6 +160,11 @@ export interface UploadToGalleryResponse {
   galleryImage?: Gallery;
 }
 
+export type PostApiAuthRefresh200 = {
+  /** New access token */
+  accessToken?: string;
+};
+
 export type PostApiGalleryUploadBody = {
   image?: Blob;
 };

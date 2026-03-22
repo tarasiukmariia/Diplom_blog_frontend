@@ -3,9 +3,17 @@ import { Link } from "react-router-dom";
 import ThemeSwitcher from "../../../components/ThemeSwitcher";
 import Button from "../../../components/ui/Button";
 import Sidebar from "../../../components/Sidebar";
+import { useGetApiUserMe } from "../../../api/users/users";
+import { useAuthStore } from "../../../store/auth";
 
 const Navbar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { accessToken, clear } = useAuthStore();
+  const { data: user, isLoading } = useGetApiUserMe({
+    query: {
+      enabled: !!accessToken,
+    },
+  });
 
   return (
     <nav className="bg-surface shadow-md py-4 px-6 flex items-center justify-between dark:bg-surface-dark">
@@ -32,11 +40,22 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
-        <Link to="/login">
-          <Button variant="outline" className="px-3 py-2">
-            Увійти
-          </Button>
-        </Link>
+        {accessToken && !isLoading ? (
+          <div className="flex items-center space-x-2">
+            <span className="text-sm text-primary dark:text-primary">
+              {user?.data?.username || "User"}
+            </span>
+            <Button variant="outline" className="px-3 py-2" onClick={clear}>
+              Вийти
+            </Button>
+          </div>
+        ) : (
+          <Link to="/login">
+            <Button variant="outline" className="px-3 py-2">
+              Увійти
+            </Button>
+          </Link>
+        )}
         {!sidebarOpen && <ThemeSwitcher />}
       </div>
       <div className="md:hidden flex items-center">
