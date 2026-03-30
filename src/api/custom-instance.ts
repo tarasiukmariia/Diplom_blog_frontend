@@ -3,7 +3,7 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuthStore } from "../store/auth";
 
 export const customInstance = async <T = unknown>(
-  config: AxiosRequestConfig
+  config: AxiosRequestConfig,
 ): Promise<AxiosResponse<T>> => {
   const instance = axios.create({
     baseURL: "http://localhost:3000",
@@ -33,7 +33,7 @@ export const customInstance = async <T = unknown>(
         const refreshResponse = await instance.post<{ accessToken: string }>(
           "/api/auth/refresh",
           {},
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         const newAccessToken = refreshResponse.data.accessToken;

@@ -567,3 +567,162 @@ export const useDeleteApiPostsSlug = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
+/**
+ * @summary Get related posts
+ */
+export const getApiPostsIdRelated = (id: string, signal?: AbortSignal) => {
+  return customInstance<Post[]>({
+    url: `/api/posts/${id}/related`,
+    method: "GET",
+    signal,
+  });
+};
+
+export const getGetApiPostsIdRelatedQueryKey = (id?: string) => {
+  return [`/api/posts/${id}/related`] as const;
+};
+
+export const getGetApiPostsIdRelatedQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+        TError,
+        TData
+      >
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetApiPostsIdRelatedQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getApiPostsIdRelated>>
+  > = ({ signal }) => getApiPostsIdRelated(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetApiPostsIdRelatedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiPostsIdRelated>>
+>;
+export type GetApiPostsIdRelatedQueryError = unknown;
+
+export function useGetApiPostsIdRelated<
+  TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+  TError = unknown,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPostsIdRelated>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetApiPostsIdRelated<
+  TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPostsIdRelated>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetApiPostsIdRelated<
+  TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Get related posts
+ */
+
+export function useGetApiPostsIdRelated<
+  TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsIdRelated>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetApiPostsIdRelatedQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
