@@ -7,19 +7,53 @@ import Breadcrumbs from "../../components/ui/Breadcrumbs";
 import AnimateOnView from "../../components/AnimateOnView";
 import { useEffect } from "react";
 import Seo from "../../components/Seo";
-import { useGetApiPostsSlug } from "../../api/posts/posts";
-import { useParams } from "react-router-dom";
+import {
+  useDeleteApiPostsSlug,
+  useGetApiPostsSlug,
+} from "../../api/posts/posts";
+import { useNavigate, useParams } from "react-router-dom";
 import Loader from "../../components/ui/Loader";
 import { RelatedPostsSection } from "./components/RelatedPostsSection";
+import { useAuthStore } from "../../store/auth";
+import { useGetApiUserMe } from "../../api/users/users";
+import Button from "../../components/ui/Button";
+import toast from "react-hot-toast";
 
 const PostPage = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
 
-  const { data, isLoading } = useGetApiPostsSlug(slug || "", {
+  const { data: postData, isLoading } = useGetApiPostsSlug(slug || "", {
     query: { enabled: !!slug },
   });
+  const post = postData?.data;
 
-  const post = data?.data;
+  const { guestMode } = useAuthStore();
+  const { data: userData } = useGetApiUserMe({
+    query: {
+      refetchOnWindowFocus: false,
+      enabled: !guestMode,
+    },
+  });
+  const user = userData?.data;
+
+  const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
+    mutation: {
+      onSuccess: () => {
+        navigate("/blog");
+        toast.success("Пост успішно видалено");
+      },
+      onError: () => {
+        toast.error("Помилка при видаленні поста");
+      },
+    },
+  });
+
+  const handleDeletePost = () => {
+    if (post?.slug) {
+      deletePost({ slug: post.slug });
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -53,7 +87,19 @@ const PostPage = () => {
               { label: post?.title || "Без назви" },
             ]}
           />
-          <ShareButton href={window.location.href} />
+          <div className="flex items-center gap-2">
+            <ShareButton href={window.location.href} />
+            {user &&
+              (user.role === "admin" || user.email === post?.authorEmail) && (
+                <Button variant="outline" onClick={handleDeletePost}>
+                  {isDeleting ? (
+                    <Loader size={24} color="#f3f4f6" />
+                  ) : (
+                    "Видалити пост"
+                  )}
+                </Button>
+              )}
+          </div>
         </div>
         {isLoading ? (
           <Loader size={48} />
