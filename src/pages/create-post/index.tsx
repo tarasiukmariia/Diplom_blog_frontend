@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import MainLayout from "../../layouts/main/MainLayout";
@@ -29,7 +29,12 @@ const schema = z.object({
     .min(10, { message: "Короткий опис має містити щонайменше 10 символів" }),
   slug: z
     .string()
-    .min(5, { message: "Slug має містити щонайменше 5 символів" }),
+    .min(5, { message: "Slug має містити щонайменше 5 символів" })
+    .max(50, { message: "Slug має містити не більше 50 символів" })
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+      message:
+        "Slug має містити лише малі латинські літери, цифри та дефіси, і не може починатися або закінчуватися дефісом",
+    }),
   content: z
     .string()
     .min(20, { message: "Контент має містити щонайменше 20 символів" }),
@@ -103,6 +108,20 @@ const CreatePost = () => {
       setValue("image", file);
     }
   };
+
+  useEffect(() => {
+    const subscription = watch((value, { name }) => {
+      if (name === "title" && value.title) {
+        const generatedSlug = value.title
+          .toLowerCase()
+          .replace(/[^a-z0-9 ]/g, "")
+          .replace(/\s+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        setValue("slug", generatedSlug, { shouldValidate: true });
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, setValue]);
 
   return (
     <MainLayout>
