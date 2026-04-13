@@ -8,11 +8,12 @@ import { useAuthStore } from "../../../store/auth";
 import { useLogout } from "../../../hooks/useLogout";
 import Loader from "../../../components/ui/Loader";
 import axios from "axios";
+import { UserRole } from "../../../api/blogAPI.schemas";
 
 const Navbar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { accessToken, guestMode } = useAuthStore();
-  const { data: user, isLoading } = useGetApiUserMe({
+  const { data, isLoading } = useGetApiUserMe({
     query: {
       retry: (failureCount, error) => {
         if (failureCount > 1) return false;
@@ -25,6 +26,7 @@ const Navbar = () => {
       enabled: !guestMode,
     },
   });
+  const user = data?.data;
   const logout = useLogout();
 
   return (
@@ -36,7 +38,7 @@ const Navbar = () => {
           </div>
         </Link>
       </div>
-      <div className="hidden md:flex space-x-2 items-center">
+      <div className="hidden lg:flex space-x-2 items-center">
         <Link to="/blog">
           <Button variant="ghost" className="px-3 py-2">
             Блог
@@ -52,8 +54,19 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
-        {user?.data?.username && accessToken ? (
+        {accessToken &&
+          (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
+            <Link to="/create-post">
+              <Button variant="ghost" className="px-3 py-2">
+                Створити пост
+              </Button>
+            </Link>
+          )}
+        {user?.username && accessToken ? (
           <div className="flex items-center space-x-2">
+            <span className="text-sm text-primary dark:text-primary bg-secondary dark:bg-secondary-dark px-3 py-1 rounded-lg shadow-md border border-primary/20">
+              {user.username}
+            </span>
             <Button
               variant="outline"
               onClick={() => logout.mutate()}
@@ -61,9 +74,6 @@ const Navbar = () => {
             >
               {logout.status === "pending" ? <Loader size={16} /> : "Вийти"}
             </Button>
-            <span className="text-sm text-primary dark:text-primary bg-secondary dark:bg-secondary-dark px-3 py-1 rounded-lg shadow-md border border-primary/20">
-              {user.data.username}
-            </span>
           </div>
         ) : (
           <Link to="/login">
@@ -74,7 +84,7 @@ const Navbar = () => {
         )}
         {!sidebarOpen && <ThemeSwitcher />}
       </div>
-      <div className="md:hidden flex items-center">
+      <div className="lg:hidden flex items-center">
         <Button
           variant="ghost"
           className="p-2 flex flex-col justify-center items-center w-10 h-10"
@@ -102,6 +112,14 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
+        {accessToken &&
+          (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
+            <Link to="/create-post" onClick={() => setSidebarOpen(false)}>
+              <Button variant="ghost" className="w-full justify-start">
+                Створити пост
+              </Button>
+            </Link>
+          )}
         {accessToken && !isLoading ? (
           <div className="flex flex-col space-y-2">
             <Button
@@ -116,7 +134,7 @@ const Navbar = () => {
               {logout.status === "pending" ? <Loader size={16} /> : "Вийти"}
             </Button>
             <span className="text-sm text-primary dark:text-primary bg-secondary dark:bg-secondary-dark px-3 py-1 rounded-lg shadow-md border border-primary/20 text-center">
-              {user?.data?.username || ""}
+              {user?.username || ""}
             </span>
           </div>
         ) : (
