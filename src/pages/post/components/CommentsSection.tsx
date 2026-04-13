@@ -1,7 +1,10 @@
 import Textarea from "../../../components/ui/Textarea";
 import Button from "../../../components/ui/Button";
-import type { Comment } from "../../../api/blogAPI.schemas";
-import { usePostApiComments } from "../../../api/comments/comments";
+import type { Comment, User } from "../../../api/blogAPI.schemas";
+import {
+  useDeleteApiCommentsCommentId,
+  usePostApiComments,
+} from "../../../api/comments/comments";
 import Loader from "../../../components/ui/Loader";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -11,20 +14,44 @@ import AnimateOnView from "../../../components/AnimateOnView";
 
 interface CommentsSectionProps {
   postId: string;
-  initialComments: Comment[];
+  comments: Comment[];
+  refetchPost: () => void;
+  user?: User;
 }
 
-const CommentsSection = ({ postId, initialComments }: CommentsSectionProps) => {
+const CommentsSection = ({
+  postId,
+  comments,
+  refetchPost,
+  user,
+}: CommentsSectionProps) => {
   const [commentInput, setCommentInput] = useState("");
-  const [comments, setComments] = useState<Comment[]>(initialComments || []);
+  const [loadingCommentsIds, setLoadingCommentsIds] = useState<string[]>([]);
+
+  const { accessToken } = useAuthStore();
 
   const { isPending, mutate: postComment } = usePostApiComments({
     mutation: {
-      onSuccess: (comments) => {
-        setComments([...comments.data]);
+      onSuccess: () => {
+        refetchPost();
+        toast.success("Коментар успішно додано");
       },
       onError: () => {
         toast.error("Помилка при надсиланні коментаря");
+      },
+    },
+  });
+
+  const { mutate: deleteComment } = useDeleteApiCommentsCommentId({
+    mutation: {
+      onSuccess: (_, { commentId }) => {
+        refetchPost();
+        toast.success("Коментар видалено");
+        setLoadingCommentsIds((prev) => prev.filter((id) => id !== commentId));
+      },
+      onError: (_, { commentId }) => {
+        toast.error("Помилка при видаленні коментаря");
+        setLoadingCommentsIds((prev) => prev.filter((id) => id !== commentId));
       },
     },
   });
@@ -43,7 +70,11 @@ const CommentsSection = ({ postId, initialComments }: CommentsSectionProps) => {
     }
   };
 
-  const { accessToken } = useAuthStore();
+  const handleDeleteComment = (commentId: string | undefined) => {
+    if (!commentId) return;
+    setLoadingCommentsIds((prev) => [...prev, commentId]);
+    deleteComment({ commentId });
+  };
 
   return (
     <AnimateOnView delay={100}>
@@ -55,17 +86,35 @@ const CommentsSection = ({ postId, initialComments }: CommentsSectionProps) => {
               key={c.id}
               className="bg-surface dark:bg-surface-dark border border-border dark:border-border-dark rounded-lg p-4"
             >
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-semibold text-text dark:text-text-light">
-                  {c.author?.username || "Анонім"}
-                </span>
-                <span className="text-xs text-text-muted dark:text-text-muted-dark italic">
-                  {c.createdAt
-                    ? new Date(c.createdAt).toLocaleDateString()
-                    : "Невідомо"}
-                </span>
-              </div>
-              <div className="text-text dark:text-text-light">{c.content}</div>
+              {c.id && loadingCommentsIds.includes(c.id) ? (
+                <Loader />
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-semibold text-text dark:text-text-light">
+                      {c.author?.username || "Анонім"}
+                    </span>
+                    <span className="text-xs text-text-muted dark:text-text-muted-dark italic">
+                      {c.createdAt
+                        ? new Date(c.createdAt).toLocaleDateString()
+                        : "Невідомо"}
+                    </span>
+                    {user?.role === "admin" && (
+                      <Button
+                        onClick={() => handleDeleteComment(c.id)}
+                        className="ml-auto text-text-muted dark:text-text-muted-dark hover:text-primary dark:hover:text-primary focus:outline-none"
+                        aria-label="Видалити коментар"
+                        variant="ghost"
+                      >
+                        ✕
+                      </Button>
+                    )}
+                  </div>
+                  <div className="text-text dark:text-text-light">
+                    {c.content}
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>

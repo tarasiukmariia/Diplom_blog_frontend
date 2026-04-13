@@ -23,7 +23,7 @@ const PostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const { data: postData, isLoading } = useGetApiPostsSlug(slug || "", {
+  const { data: postData, isLoading, refetch: refetchPost } = useGetApiPostsSlug(slug || "", {
     query: { enabled: !!slug },
   });
   const post = postData?.data;
@@ -135,8 +135,10 @@ const PostPage = () => {
               </div>
             </AnimateOnView>
             <CommentsSection
-              initialComments={post.comments || []}
+              comments={post.comments || []}
               postId={post.id || ""}
+              user={user}
+              refetchPost={refetchPost}
             />
             <RelatedPostsSection postId={post.id || ""} />
           </>
