@@ -23,7 +23,11 @@ const PostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const { data: postData, isLoading, refetch: refetchPost } = useGetApiPostsSlug(slug || "", {
+  const {
+    data: postData,
+    isLoading,
+    refetch: refetchPost,
+  } = useGetApiPostsSlug(slug || "", {
     query: { enabled: !!slug },
   });
   const post = postData?.data;
@@ -36,6 +40,9 @@ const PostPage = () => {
     },
   });
   const user = userData?.data;
+
+  const userCanModifyPost =
+    user && (user.role === "admin" || user.email === post?.authorEmail);
 
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
     mutation: {
@@ -79,7 +86,7 @@ const PostPage = () => {
         type="article"
       />
       <div className="max-w-5xl mx-auto p-0 sm:p-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
           <Breadcrumbs
             items={[
               { label: "Головна", href: "/" },
@@ -89,16 +96,15 @@ const PostPage = () => {
           />
           <div className="flex items-center gap-2">
             <ShareButton href={window.location.href} />
-            {user &&
-              (user.role === "admin" || user.email === post?.authorEmail) && (
-                <Button variant="outline" onClick={handleDeletePost}>
-                  {isDeleting ? (
-                    <Loader size={24} color="#f3f4f6" />
-                  ) : (
-                    "Видалити пост"
-                  )}
-                </Button>
-              )}
+            {userCanModifyPost && (
+              <Button variant="outline" onClick={handleDeletePost}>
+                {isDeleting ? (
+                  <Loader size={24} color="#f3f4f6" />
+                ) : (
+                  "Видалити пост"
+                )}
+              </Button>
+            )}
           </div>
         </div>
         {isLoading ? (
