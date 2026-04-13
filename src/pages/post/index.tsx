@@ -82,7 +82,7 @@ const PostPage = () => {
                   </div>
                   <div className="prose prose-base max-w-none text-text dark:text-text-light prose-pre:bg-[#181818] prose-pre:text-text-light prose-blockquote:border-l-primary dark:prose-blockquote:border-l-primary prose-blockquote:text-text-muted dark:prose-blockquote:text-text-light prose-headings:font-bold prose-headings:text-primary dark:prose-headings:text-primary prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-sm prose-h1:mb-4 prose-h2:mb-3 prose-h3:mb-2 prose-h4:mb-2 prose-h5:mb-1 prose-h6:mb-1">
                     <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
-                      {post.content}
+                      {(post.content || "Без контенту").replace(/\n/g, "\n\n")}
                     </ReactMarkdown>
                   </div>
                 </div>

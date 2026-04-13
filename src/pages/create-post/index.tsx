@@ -1,3 +1,6 @@
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import MainLayout from "../../layouts/main/MainLayout";
 import TextField from "../../components/ui/TextField";
 import Textarea from "../../components/ui/Textarea";
@@ -12,6 +15,10 @@ import { useAuthStore } from "../../store/auth";
 import axios from "axios";
 import PostCard from "../../components/PostCard";
 import AnimateOnView from "../../components/AnimateOnView";
+import { usePostApiPosts } from "../../api/posts/posts";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import Loader from "../../components/ui/Loader";
 
 const schema = z.object({
   title: z
@@ -36,11 +43,15 @@ const schema = z.object({
 type CreatePostFormValues = z.infer<typeof schema>;
 
 const CreatePost = () => {
+  const navigate = useNavigate();
+
+  const [isPreview, setIsPreview] = useState(false);
+
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors },
     setValue,
   } = useForm<CreatePostFormValues>({
     resolver: zodResolver(schema),
@@ -61,11 +72,30 @@ const CreatePost = () => {
       enabled: !guestMode,
     },
   });
-
   const user = userData?.data;
 
+  const { mutate: createPost, isPending: isCreating } = usePostApiPosts({
+    mutation: {
+      onSuccess: () => {
+        navigate("/blog");
+        toast.success("Пост успішно створено");
+      },
+      onError: () => {
+        toast.error("Помилка при створенні поста");
+      },
+    },
+  });
+
   const onSubmit = (data: CreatePostFormValues) => {
-    console.log("Post submitted:", data);
+    createPost({
+      data: {
+        content: data.content,
+        excerpt: data.excerpt,
+        title: data.title,
+        slug: data.slug,
+        image: data.image,
+      },
+    });
   };
 
   const handleImageChange = (file: File | null) => {
@@ -128,12 +158,33 @@ const CreatePost = () => {
                 error={errors.content?.message}
                 className="col-span-1 md:col-span-2 border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
               />
+              <div className="col-span-1 md:col-span-2 flex justify-end gap-4">
+                <Button
+                  type="button"
+                  onClick={() => setIsPreview(!isPreview)}
+                  className="bg-secondary text-white rounded-lg py-2 px-4 hover:bg-secondary-dark focus:ring-2 focus:ring-secondary focus:outline-none dark:bg-secondary-dark"
+                >
+                  {isPreview
+                    ? "Заховати прев'ю контенту"
+                    : "Показати прев'ю контенту"}
+                </Button>
+              </div>
+              {isPreview && (
+                <div className="col-span-1 md:col-span-2 border border-border rounded-lg p-4 bg-surface dark:bg-surface-dark prose prose-base max-w-none text-text dark:text-text-light prose-pre:bg-[#181818] prose-pre:text-text-light prose-blockquote:border-l-primary dark:prose-blockquote:border-l-primary prose-blockquote:text-text-muted dark:prose-blockquote:text-text-light prose-headings:font-bold prose-headings:text-primary dark:prose-headings:text-primary">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {(watch("content") || "Без контенту").replace(
+                      /\n/g,
+                      "\n\n"
+                    )}
+                  </ReactMarkdown>
+                </div>
+              )}
               <Button
                 type="submit"
                 className="col-span-1 md:col-span-2 w-full mt-4 bg-primary text-white rounded-lg py-3 hover:bg-primary-dark focus:ring-2 focus:ring-primary focus:outline-none dark:bg-primary-dark"
-                disabled={isSubmitting}
+                disabled={isCreating}
               >
-                {isSubmitting ? "Публікація..." : "Опублікувати"}
+                {isCreating ? <Loader color="#f3f4f6" /> : "Опублікувати"}
               </Button>
             </form>
           </div>
@@ -144,9 +195,7 @@ const CreatePost = () => {
                 title={watch("title") || "Без назви"}
                 author={user?.username || "Ви"}
                 imageUrl={
-                  watch("image")
-                    ? URL.createObjectURL(watch("image"))
-                    : ""
+                  watch("image") ? URL.createObjectURL(watch("image")) : ""
                 }
                 date="Ні"
                 href={""}

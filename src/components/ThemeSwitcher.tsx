@@ -6,7 +6,7 @@ const ThemeSwitcher: React.FC = () => {
       const saved = localStorage.getItem('theme');
       if (saved === 'dark') return true;
       if (saved === 'light') return false;
-      return true;
+      return false;
     }
     return false;
   });
