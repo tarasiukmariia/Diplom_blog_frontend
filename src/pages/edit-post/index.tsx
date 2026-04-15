@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import urlToFile from "../../utils/urlToFile";
 import { compareFiles } from "../../utils/compareFiles";
+import withAuth from "../../hocs/withAuth";
 
 const EditPost = () => {
   const navigate = useNavigate();
@@ -98,4 +99,6 @@ const EditPost = () => {
   );
 };
 
-export default EditPost;
+const AuthenticatedEditPost = withAuth(EditPost, ["admin", "writer"]);
+
+export default AuthenticatedEditPost;

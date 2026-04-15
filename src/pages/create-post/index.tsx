@@ -5,6 +5,7 @@ import PostForm from "../../components/PostForm";
 import type { PostFormValues } from "../../components/PostForm";
 import MainLayout from "../../layouts/main/MainLayout";
 import Seo from "../../components/Seo";
+import withAuth from "../../hocs/withAuth";
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -51,4 +52,6 @@ const CreatePost = () => {
   );
 };
 
-export default CreatePost;
+const AuthenticatedCreatePost = withAuth(CreatePost, ["admin", "writer"]);
+
+export default AuthenticatedCreatePost;
