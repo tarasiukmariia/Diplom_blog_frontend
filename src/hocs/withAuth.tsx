@@ -18,7 +18,6 @@ const withAuth = <P extends object>(
         enabled: !guestMode,
       },
     });
-
     const user = data?.data;
 
     useEffect(() => {

@@ -99,7 +99,7 @@ const CommentsSection = ({
                         ? new Date(c.createdAt).toLocaleDateString()
                         : "Невідомо"}
                     </span>
-                    {user?.role === "admin" && (
+                    {user && user.role === "admin" && (
                       <Button
                         onClick={() => handleDeleteComment(c.id)}
                         className="ml-auto text-text-muted dark:text-text-muted-dark hover:text-primary dark:hover:text-primary focus:outline-none"

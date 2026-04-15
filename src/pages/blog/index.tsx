@@ -9,6 +9,8 @@ import { useGetApiPosts } from "../../api/posts/posts";
 import { GetApiPostsSort } from "../../api/blogAPI.schemas";
 import type { Post } from "../../api/blogAPI.schemas";
 import useDebounce from "../../hooks/useDebounce";
+import { useAuthStore } from "../../store/auth";
+import { useGetApiUserMe } from "../../api/users/users";
 
 const BlogPage = () => {
   const [search, setSearch] = useState("");
@@ -21,8 +23,19 @@ const BlogPage = () => {
   const debouncedSearch = useDebounce(search, 300);
   const debouncedAuthor = useDebounce(author, 300);
 
+  const { guestMode } = useAuthStore();
+
+  const { data: userData } = useGetApiUserMe({
+    query: {
+      refetchOnWindowFocus: false,
+      enabled: !guestMode,
+    },
+  });
+
+  const user = userData?.data;
+
   const {
-    data: response,
+    data: postsData,
     isFetching: isLoading,
     error,
     refetch,
@@ -37,8 +50,8 @@ const BlogPage = () => {
   const hasMore = !!totalPosts && allPosts.length < totalPosts;
 
   useEffect(() => {
-    const posts = response?.data.posts || [];
-    const total = response?.data.total || 0;
+    const posts = postsData?.data.posts || [];
+    const total = postsData?.data.total || 0;
     setTotalPosts(total);
 
     if (!posts.length && page !== 1) {
@@ -50,7 +63,7 @@ const BlogPage = () => {
       setAllPosts((prevPosts) => [...prevPosts, ...posts]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [response]);
+  }, [postsData]);
 
   useEffect(() => {
     setPage(1);
@@ -103,6 +116,7 @@ const BlogPage = () => {
           onAuthorChange={setAuthor}
           onSortChange={(value) => setSort(value as GetApiPostsSort)}
           onReset={handleReset}
+          user={user}
         />
         {isLoading && !allPosts.length ? (
           <div className="flex justify-center items-center min-h-[200px]">
