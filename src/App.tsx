@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { HelmetProvider } from "react-helmet-async";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import BlogPage from "./pages/blog";
 import LoginPage from "./pages/login";
 import RegisterPage from "./pages/register";
@@ -12,8 +12,7 @@ import GalleryPage from "./pages/gallery";
 import CreatePost from "./pages/create-post";
 import NotFoundPage from "./pages/404";
 import EditPost from "./pages/edit-post";
-
-const queryClient = new QueryClient();
+import queryClient from "./utils/queryClient";
 
 function App() {
   return (

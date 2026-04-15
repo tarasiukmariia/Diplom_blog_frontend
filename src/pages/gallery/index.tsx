@@ -3,14 +3,50 @@ import MainLayout from "../../layouts/main/MainLayout";
 import AnimateOnView from "../../components/AnimateOnView";
 import Popup from "../../components/Popup";
 import Seo from "../../components/Seo";
-import { useGetApiGallery } from "../../api/gallery/gallery";
+import {
+  useGetApiGallery,
+  usePostApiGalleryUpload,
+} from "../../api/gallery/gallery";
+import toast from "react-hot-toast";
+import Loader from "../../components/ui/Loader";
+import { useGetApiUserMe } from "../../api/users/users";
+import { useAuthStore } from "../../store/auth";
 
 const GalleryPage = () => {
   const [popupImg, setPopupImg] = useState<string | null>(null);
 
-  const { data } = useGetApiGallery();
+  const { guestMode } = useAuthStore();
 
+  const { data, refetch } = useGetApiGallery();
   const images = data?.data || [];
+
+  const { data: userData } = useGetApiUserMe({
+    query: {
+      refetchOnWindowFocus: false,
+      enabled: !guestMode,
+    },
+  });
+  const user = userData?.data;
+
+  const { mutate: uploadImage, isPending: isUploading } =
+    usePostApiGalleryUpload({
+      mutation: {
+        onSuccess: () => {
+          toast.success("Фото успішно завантажено");
+          refetch();
+        },
+        onError: () => {
+          toast.error("Помилка при завантаженні фото");
+        },
+      },
+    });
+
+  const handleUploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      uploadImage({ data: { image: file } });
+    }
+  };
 
   return (
     <MainLayout>
@@ -61,6 +97,26 @@ const GalleryPage = () => {
                 </div>
               </AnimateOnView>
             ))}
+            {user && user.role === "admin" && (
+              <AnimateOnView delay={(images.length % 4) * 100}>
+                <div className="flex items-center justify-center border-4 border-dashed border-border dark:border-border-dark rounded-2xl h-64 text-text-muted dark:text-text-muted-dark cursor-pointer hover:border-primary hover:text-primary transition-colors duration-300">
+                  {isUploading ? (
+                    <Loader />
+                  ) : (
+                    <>
+                      <span className="text-primary text-4xl font-bold">+</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        onChange={handleUploadImage}
+                        aria-label="Завантажити нове фото"
+                      />
+                    </>
+                  )}
+                </div>
+              </AnimateOnView>
+            )}
           </div>
         </div>
         <Popup open={!!popupImg} onClose={() => setPopupImg(null)}>

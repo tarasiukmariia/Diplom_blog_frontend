@@ -2,6 +2,7 @@ import { useAuthStore } from "../store/auth";
 import { useNavigate } from "react-router-dom";
 import { usePostApiAuthLogout } from "../api/auth/auth";
 import toast from "react-hot-toast";
+import queryClient from "../utils/queryClient";
 
 export const useLogout = () => {
   const { clear } = useAuthStore();
@@ -11,6 +12,7 @@ export const useLogout = () => {
     mutation: {
       onSuccess: () => {
         clear();
+        queryClient.clear();
         navigate("/login");
       },
       onError: () => {
