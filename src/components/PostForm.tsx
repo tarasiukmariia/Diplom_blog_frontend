@@ -141,14 +141,14 @@ const PostForm = ({
   return (
     <section className="relative bg-surface dark:bg-surface-dark min-h-[60vh] pt-10 pb-20 px-4">
       <div className="absolute inset-0 bg-gradient-to-b from-primary-light/30 to-transparent pointer-events-none" />
-      <div className="bg-surface p-8 rounded-lg shadow-lg dark:bg-surface-dark max-w-7xl grid grid-cols-5 gap-8 mx-auto">
+      <div className="bg-surface p-1 rounded-lg shadow-lg dark:bg-surface-dark max-w-7xl grid grid-cols-5 gap-8 mx-auto">
         <div className="col-span-5 lg:col-span-3">
           <h1 className="text-3xl font-bold text-primary dark:text-primary mb-6 text-center lg:text-left">
             {title}
           </h1>
           <form
             onSubmit={handleSubmit(handleFormSubmit)}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+            className="grid grid-cols-1 gap-6"
           >
             {fieldsToShow.includes("title") && (
               <TextField
@@ -156,7 +156,7 @@ const PostForm = ({
                 type="text"
                 {...register("title")}
                 error={errors.title?.message}
-                className="col-span-1 md:col-span-2 border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
+                className="border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
               />
             )}
             {fieldsToShow.includes("excerpt") && (
@@ -193,10 +193,10 @@ const PostForm = ({
                 rows={12}
                 {...register("content")}
                 error={errors.content?.message}
-                className="col-span-1 md:col-span-2 border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
+                className="border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
               />
             )}
-            <div className="col-span-1 md:col-span-2 flex justify-end gap-4">
+            <div className="flex justify-end gap-4">
               <Button
                 type="button"
                 onClick={() => setIsPreview(!isPreview)}
@@ -208,7 +208,7 @@ const PostForm = ({
               </Button>
             </div>
             {isPreview && (
-              <div className="col-span-1 md:col-span-2 border border-border rounded-lg p-4 bg-surface dark:bg-surface-dark prose prose-base max-w-none text-text dark:text-text-light prose-pre:bg-[#181818] prose-pre:text-text-light prose-blockquote:border-l-primary dark:prose-blockquote:border-l-primary prose-blockquote:text-text-muted dark:prose-blockquote:text-text-light prose-headings:font-bold prose-headings:text-primary dark:prose-headings:text-primary">
+              <div className="border border-border rounded-lg p-4 bg-surface dark:bg-surface-dark prose prose-base max-w-none text-text dark:text-text-light prose-pre:bg-[#181818] prose-pre:text-text-light prose-blockquote:border-l-primary dark:prose-blockquote:border-l-primary prose-blockquote:text-text-muted dark:prose-blockquote:text-text-light prose-headings:font-bold prose-headings:text-primary dark:prose-headings:text-primary">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {(watchedValues.content || "Без контенту")
                     .toString()
@@ -218,7 +218,7 @@ const PostForm = ({
             )}
             <Button
               type="submit"
-              className="col-span-2 md:grid-cols-2 w-full mt-4 bg-primary text-white rounded-lg py-3 hover:bg-primary-dark focus:ring-2 focus:ring-primary focus:outline-none dark:bg-primary-dark"
+              className="w-full mt-4 bg-primary text-white rounded-lg py-3 hover:bg-primary-dark focus:ring-2 focus:ring-primary focus:outline-none dark:bg-primary-dark"
               disabled={isSubmitting}
             >
               {isSubmitting ? <Loader color="#f3f4f6" /> : submitText}
