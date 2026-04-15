@@ -26,6 +26,7 @@ import type {
   GetApiPosts200,
   GetApiPostsParams,
   Post,
+  UpdatePostRequest,
 } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
@@ -419,12 +420,29 @@ export function useGetApiPostsSlug<
 /**
  * @summary Update a post by slug
  */
-export const putApiPostsSlug = (slug: string, post: Post) => {
+export const putApiPostsSlug = (
+  slug: string,
+  updatePostRequest: UpdatePostRequest,
+) => {
+  const formData = new FormData();
+  if (updatePostRequest.title !== undefined) {
+    formData.append(`title`, updatePostRequest.title);
+  }
+  if (updatePostRequest.content !== undefined) {
+    formData.append(`content`, updatePostRequest.content);
+  }
+  if (updatePostRequest.excerpt !== undefined) {
+    formData.append(`excerpt`, updatePostRequest.excerpt);
+  }
+  if (updatePostRequest.image !== undefined) {
+    formData.append(`image`, updatePostRequest.image);
+  }
+
   return customInstance<null>({
     url: `/api/posts/${slug}`,
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    data: post,
+    headers: { "Content-Type": "multipart/form-data" },
+    data: formData,
   });
 };
 
@@ -435,13 +453,13 @@ export const getPutApiPostsSlugMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof putApiPostsSlug>>,
     TError,
-    { slug: string; data: Post },
+    { slug: string; data: UpdatePostRequest },
     TContext
   >;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof putApiPostsSlug>>,
   TError,
-  { slug: string; data: Post },
+  { slug: string; data: UpdatePostRequest },
   TContext
 > => {
   const mutationKey = ["putApiPostsSlug"];
@@ -455,7 +473,7 @@ export const getPutApiPostsSlugMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof putApiPostsSlug>>,
-    { slug: string; data: Post }
+    { slug: string; data: UpdatePostRequest }
   > = (props) => {
     const { slug, data } = props ?? {};
 
@@ -468,7 +486,7 @@ export const getPutApiPostsSlugMutationOptions = <
 export type PutApiPostsSlugMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiPostsSlug>>
 >;
-export type PutApiPostsSlugMutationBody = Post;
+export type PutApiPostsSlugMutationBody = UpdatePostRequest;
 export type PutApiPostsSlugMutationError = unknown;
 
 /**
@@ -479,7 +497,7 @@ export const usePutApiPostsSlug = <TError = unknown, TContext = unknown>(
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof putApiPostsSlug>>,
       TError,
-      { slug: string; data: Post },
+      { slug: string; data: UpdatePostRequest },
       TContext
     >;
   },
@@ -487,7 +505,7 @@ export const usePutApiPostsSlug = <TError = unknown, TContext = unknown>(
 ): UseMutationResult<
   Awaited<ReturnType<typeof putApiPostsSlug>>,
   TError,
-  { slug: string; data: Post },
+  { slug: string; data: UpdatePostRequest },
   TContext
 > => {
   const mutationOptions = getPutApiPostsSlugMutationOptions(options);

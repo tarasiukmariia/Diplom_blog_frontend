@@ -56,7 +56,7 @@ const Navbar = () => {
         </Link>
         {accessToken &&
           (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
-            <Link to="/create-post">
+            <Link to="/post/create">
               <Button variant="ghost" className="px-3 py-2">
                 Створити пост
               </Button>
@@ -114,7 +114,7 @@ const Navbar = () => {
         </Link>
         {accessToken &&
           (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
-            <Link to="/create-post" onClick={() => setSidebarOpen(false)}>
+            <Link to="/post/create" onClick={() => setSidebarOpen(false)}>
               <Button variant="ghost" className="w-full justify-start">
                 Створити пост
               </Button>

@@ -153,6 +153,17 @@ export interface CreatePostRequest {
   image: Blob;
 }
 
+export interface UpdatePostRequest {
+  /** The title of the post */
+  title?: string;
+  /** The full content of the post */
+  content?: string;
+  /** A short summary of the post */
+  excerpt?: string;
+  /** Image file for the post */
+  image?: Blob;
+}
+
 export interface UploadToGalleryResponse {
   /** Confirmation message for the upload */
   message?: string;

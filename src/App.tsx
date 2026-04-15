@@ -11,6 +11,7 @@ import AboutMePage from "./pages/about-me";
 import GalleryPage from "./pages/gallery";
 import CreatePost from "./pages/create-post";
 import NotFoundPage from "./pages/404";
+import EditPost from "./pages/edit-post";
 
 const queryClient = new QueryClient();
 
@@ -28,7 +29,8 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/post/:slug" element={<PostPage />} />
-            <Route path="/create-post" element={<CreatePost />} />
+            <Route path="/post/create" element={<CreatePost />} />
+            <Route path="/post/edit/:slug" element={<EditPost />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>

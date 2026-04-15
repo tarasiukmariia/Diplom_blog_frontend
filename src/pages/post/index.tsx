@@ -86,7 +86,7 @@ const PostPage = () => {
         type="article"
       />
       <div className="max-w-5xl mx-auto p-0 sm:p-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between lg:mb-6 gap-4 mb-0">
           <Breadcrumbs
             items={[
               { label: "Головна", href: "/" },
@@ -94,8 +94,7 @@ const PostPage = () => {
               { label: post?.title || "Без назви" },
             ]}
           />
-          <div className="flex items-center gap-2">
-            <ShareButton href={window.location.href} />
+          <div className="flex items-center gap-2 lg:flex-row flex-wrap">
             {userCanModifyPost && (
               <Button variant="outline" onClick={handleDeletePost}>
                 {isDeleting ? (
@@ -105,6 +104,15 @@ const PostPage = () => {
                 )}
               </Button>
             )}
+            {userCanModifyPost && post?.slug && (
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/post/edit/${post.slug}`)}
+              >
+                Редагувати пост
+              </Button>
+            )}
+            <ShareButton href={window.location.href} />
           </div>
         </div>
         {isLoading ? (
