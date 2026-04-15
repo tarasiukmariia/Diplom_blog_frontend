@@ -132,7 +132,7 @@ const PostForm = ({
         }
       });
     }
-  }, [defaultValues, fieldsToShow, setValue, watch]);
+  }, [defaultValues, fieldsToShow, setValue, watch, watchedValues.title]);
 
   const handleFormSubmit = (data: z.infer<typeof dynamicSchema>) => {
     onSubmit(data as PostFormValues);
