@@ -21,14 +21,14 @@ export const RelatedPostsSection = ({ postId }: RelatedPostsSectionProps) => {
       </AnimateOnView>
       {isLoading ? (
         <Loader />
-      ) : (
+      ) : relatedPosts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {relatedPosts.map((post, i) => (
             <AnimateOnView key={post.id} delay={300 + i * 100}>
               <PostCard
                 title={post.title || "Без назви"}
                 excerpt={post.excerpt || "Опис відсутній"}
-                author={post.authorUsername || "Автор невідомий"}
+                author={post.author?.username || "Автор невідомий"}
                 date={
                   post.date
                     ? new Date(post.date).toLocaleDateString()
@@ -40,6 +40,12 @@ export const RelatedPostsSection = ({ postId }: RelatedPostsSectionProps) => {
             </AnimateOnView>
           ))}
         </div>
+      ) : (
+        <AnimateOnView delay={300}>
+          <p className="text-text-muted dark:text-text-muted-dark text-center my-5">
+            Немає схожих постів.
+          </p>
+        </AnimateOnView>
       )}
     </section>
   );

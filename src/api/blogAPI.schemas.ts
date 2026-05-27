@@ -36,10 +36,6 @@ export interface Post {
   title?: string;
   /** Short summary of the post */
   excerpt?: string;
-  /** Username of the author */
-  authorUsername?: string;
-  /** Email of the author */
-  authorEmail?: string;
   /** Date the post was created */
   date?: string;
   /** URL of the post's image */
@@ -48,6 +44,8 @@ export interface Post {
   content?: string;
   /** List of comments associated with the post */
   comments?: Comment[];
+  /** Details of the user who authored the post */
+  author?: User;
 }
 
 /**

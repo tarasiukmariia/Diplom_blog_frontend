@@ -137,7 +137,7 @@ const BlogPage = () => {
                 <PostCard
                   title={post.title || "Без назви"}
                   excerpt={post.excerpt || "Опис відсутній"}
-                  author={post.authorUsername || "Автор невідомий"}
+                  author={post.author?.username || "Автор невідомий"}
                   href={`/post/${post.slug}`}
                   imageUrl={post.imageUrl || "https://picsum.photos/200/300"}
                   date={

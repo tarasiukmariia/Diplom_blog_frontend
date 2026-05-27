@@ -42,7 +42,7 @@ const PostPage = () => {
   const user = userData?.data;
 
   const userCanModifyPost =
-    user && (user.role === "admin" || user.email === post?.authorEmail);
+    user && (user.role === "admin" || user.id === post?.author?.id);
 
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
     mutation: {
@@ -131,7 +131,7 @@ const PostPage = () => {
                     {post.title}
                   </h1>
                   <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted dark:text-text-muted-dark mb-4">
-                    <span>Автор: {post.authorUsername}</span>
+                    <span>Автор: {post.author?.username}</span>
                     <span className="opacity-70">|</span>
                     <span className="italic">
                       Опубліковано:{" "}
