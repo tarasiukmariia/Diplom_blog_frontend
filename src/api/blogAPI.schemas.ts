@@ -178,6 +178,16 @@ export type PostApiGalleryUploadBody = {
   image?: Blob;
 };
 
+export type PostApiImagesUploadBody = {
+  /** The image file to upload */
+  image?: Blob;
+};
+
+export type PostApiImagesUpload200 = {
+  /** URL of the uploaded image */
+  imageUrl?: string;
+};
+
 export type GetApiPostsParams = {
   /**
    * Search term to filter posts by title or content

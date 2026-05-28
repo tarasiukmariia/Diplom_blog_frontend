@@ -13,6 +13,8 @@ import AnimateOnView from "./AnimateOnView";
 import PostCard from "./PostCard";
 import { useGetApiUserMe } from "../api/users/users";
 import { useAuthStore } from "../store/auth";
+import { usePostApiImagesUpload } from "../api/images/images";
+import toast from "react-hot-toast";
 
 const schema = z.object({
   title: z
@@ -61,6 +63,17 @@ const PostForm = ({
   const [isPreview, setIsPreview] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const { mutateAsync: uploadImage } = usePostApiImagesUpload({
+    mutation: {
+      onSuccess: () => {
+        toast.success("Зображення успішно завантажено");
+      },
+      onError: () => {
+        toast.error("Помилка при завантаженні зображення");
+      },
+    },
+  });
 
   const dynamicSchema = z.object(
     fieldsToShow.reduce(
@@ -134,6 +147,45 @@ const PostForm = ({
     }
   }, [defaultValues, fieldsToShow, setValue, watch, watchedValues.title]);
 
+  const handlePaste = async (
+    event: React.ClipboardEvent<HTMLTextAreaElement>
+  ) => {
+    const items = event.clipboardData.items;
+
+    const textarea = event.target as HTMLTextAreaElement;
+    const cursorPosition = textarea.selectionStart;
+
+    let content = (watch("content") || "") as string;
+    const beforeCursor = content.slice(0, cursorPosition);
+    const afterCursor = content.slice(cursorPosition);
+
+    for (const item of items) {
+      if (item.type.startsWith("image/")) {
+        event.preventDefault();
+
+        const file = item.getAsFile();
+        if (file) {
+          const placeholder = `![Завантаження ${file.name}...]()`;
+          content = `${beforeCursor}${placeholder}${afterCursor}`;
+          setValue("content", content);
+
+          const {
+            data: { imageUrl },
+          } = await uploadImage({ data: { image: file } });
+          if (!imageUrl) {
+            toast.error("Помилка при завантаженні зображення");
+          }
+
+          content = content.replace(
+            placeholder,
+            `![${file.name}](${imageUrl})`
+          );
+          setValue("content", content);
+        }
+      }
+    }
+  };
+
   const handleFormSubmit = (data: z.infer<typeof dynamicSchema>) => {
     onSubmit(data as PostFormValues);
   };
@@ -194,6 +246,7 @@ const PostForm = ({
                 {...register("content")}
                 error={errors.content?.message}
                 className="border border-border-input rounded-lg p-3 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-surface-dark dark:border-border-dark"
+                onPaste={handlePaste}
               />
             )}
             <div className="flex justify-end gap-4">

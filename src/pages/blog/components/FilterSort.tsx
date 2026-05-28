@@ -65,7 +65,7 @@ const FilterSort: React.FC<FilterSortProps> = ({
         <Button
           type="button"
           className="h-[42px] w-48"
-          onClick={() => onAuthorChange(user.username || "")}
+          onClick={() => onAuthorChange(user.email || "")}
         >
           Мої пости
         </Button>
