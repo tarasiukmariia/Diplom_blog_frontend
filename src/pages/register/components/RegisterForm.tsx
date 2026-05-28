@@ -66,28 +66,28 @@ const RegisterForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <TextField
-        label="Name"
+        label="Ім'я"
         type="text"
         autoComplete="name"
         {...formRegister("name")}
         error={errors.name?.message}
       />
       <TextField
-        label="Email"
+        label="Пошта"
         type="email"
         autoComplete="email"
         {...formRegister("email")}
         error={errors.email?.message}
       />
       <TextField
-        label="Password"
+        label="Пароль"
         type="password"
         autoComplete="new-password"
         {...formRegister("password")}
         error={errors.password?.message}
       />
       <TextField
-        label="Confirm Password"
+        label="Підтвердження пароля"
         type="password"
         autoComplete="new-password"
         {...formRegister("confirmPassword")}
@@ -107,7 +107,7 @@ const RegisterForm = () => {
         className="w-full mt-2"
         disabled={isSubmitting || isPending}
       >
-        {isPending ? <Loader size={24} /> : "Sign Up"}
+        {isPending ? <Loader size={24} /> : "Зареєструватися"}
       </Button>
     </form>
   );

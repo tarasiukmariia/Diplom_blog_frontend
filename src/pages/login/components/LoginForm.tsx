@@ -68,21 +68,21 @@ const LoginForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <TextField
-        label="Email"
+        label="Пошта"
         type="email"
         autoComplete="email"
         {...register("email")}
         error={errors.email?.message}
       />
       <TextField
-        label="Password"
+        label="Пароль"
         type="password"
         autoComplete="current-password"
         {...register("password")}
         error={errors.password?.message}
       />
       <Button type="submit" className="w-full mt-2" disabled={isPending}>
-        {isPending ? <Loader size={24} /> : "Sign In"}
+        {isPending ? <Loader size={24} /> : "Зайти в акаунт"}
       </Button>
     </form>
   );
