@@ -49,6 +49,8 @@ export const customInstance = async <T = unknown>(
 
         return await instance.request<T>(config);
       } catch (refreshError) {
+        const currentPath = window.location.pathname + window.location.search;
+        localStorage.setItem("redirectPath", currentPath);
         clear();
         window.location.href = "/login";
         throw refreshError;

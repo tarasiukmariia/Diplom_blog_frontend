@@ -44,7 +44,9 @@ const LoginForm = () => {
         }
         toast.success("Successfully logged in!");
         setToken(data.data.token);
-        navigate("/");
+        const redirectPath = localStorage.getItem("redirectPath") || "/";
+        navigate(redirectPath);
+        localStorage.removeItem("redirectPath");
       },
       onError: (error) => {
         const axiosError = error as AxiosError<ErrorResponse>;

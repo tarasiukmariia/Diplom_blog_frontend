@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../../store/auth';
-import Button from '../../components/ui/Button';
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../store/auth";
+import Button from "../../components/ui/Button";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -13,8 +13,10 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
 
   const handleGuestContinue = () => {
     setGuestMode(true);
-    navigate('/');
-  }
+    const redirectPath = localStorage.getItem("redirectPath") || "/";
+    navigate(redirectPath);
+    localStorage.removeItem("redirectPath");
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface dark:bg-surface-dark transition-colors px-2 sm:px-4">
@@ -30,7 +32,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default AuthLayout
+export default AuthLayout;
