@@ -169,9 +169,119 @@ export interface UploadToGalleryResponse {
   galleryImage?: Gallery;
 }
 
+/**
+ * Type of the complaint
+ */
+export type ComplaintType = (typeof ComplaintType)[keyof typeof ComplaintType];
+
+export const ComplaintType = {
+  inappropriateContent: "inappropriateContent",
+  spam: "spam",
+  harassment: "harassment",
+  other: "other",
+} as const;
+
+/**
+ * Status of the complaint
+ */
+export type ComplaintStatus =
+  (typeof ComplaintStatus)[keyof typeof ComplaintStatus];
+
+export const ComplaintStatus = {
+  pending: "pending",
+  reviewed: "reviewed",
+} as const;
+
+export interface Complaint {
+  /** Complaint ID */
+  id?: string;
+  /** ID of the post the complaint is associated with */
+  postId?: string;
+  /** Type of the complaint */
+  type?: ComplaintType;
+  /** Optional description of the complaint */
+  description?: string;
+  /** Status of the complaint */
+  status?: ComplaintStatus;
+  /** Timestamp when the complaint was created */
+  createdAt?: string;
+  /** Timestamp when the complaint was last updated */
+  updatedAt?: string;
+}
+
 export type PostApiAuthRefresh200 = {
   /** New access token */
   accessToken?: string;
+};
+
+/**
+ * Type of the complaint
+ */
+export type PostApiComplaintsBodyType =
+  (typeof PostApiComplaintsBodyType)[keyof typeof PostApiComplaintsBodyType];
+
+export const PostApiComplaintsBodyType = {
+  inappropriateContent: "inappropriateContent",
+  spam: "spam",
+  harassment: "harassment",
+  other: "other",
+} as const;
+
+export type PostApiComplaintsBody = {
+  /** ID of the post the complaint is associated with */
+  postId: string;
+  /** Type of the complaint */
+  type: PostApiComplaintsBodyType;
+  /** Optional description of the complaint */
+  description?: string;
+};
+
+export type GetApiComplaintsParams = {
+  /**
+   * Filter complaints by status
+   */
+  status?: GetApiComplaintsStatus;
+  /**
+   * Page number for pagination
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Number of complaints per page
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type GetApiComplaintsStatus =
+  (typeof GetApiComplaintsStatus)[keyof typeof GetApiComplaintsStatus];
+
+export const GetApiComplaintsStatus = {
+  pending: "pending",
+  reviewed: "reviewed",
+} as const;
+
+export type GetApiComplaints200 = {
+  complaints?: Complaint[];
+  /** Total number of complaints */
+  total?: number;
+};
+
+/**
+ * New status of the complaint
+ */
+export type PatchApiComplaintsIdBodyStatus =
+  (typeof PatchApiComplaintsIdBodyStatus)[keyof typeof PatchApiComplaintsIdBodyStatus];
+
+export const PatchApiComplaintsIdBodyStatus = {
+  pending: "pending",
+  reviewed: "reviewed",
+} as const;
+
+export type PatchApiComplaintsIdBody = {
+  /** New status of the complaint */
+  status?: PatchApiComplaintsIdBodyStatus;
 };
 
 export type PostApiGalleryUploadBody = {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import MainLayout from "../../layouts/main/MainLayout";
 import AnimateOnView from "../../components/AnimateOnView";
-import Popup from "../../components/Popup";
+import Popup from "../../components/ui/Popup";
 import Seo from "../../components/Seo";
 import {
   useGetApiGallery,

@@ -5,7 +5,7 @@ import CommentsSection from "./components/CommentsSection";
 import { ShareButton } from "../../components/ShareButton";
 import Breadcrumbs from "../../components/ui/Breadcrumbs";
 import AnimateOnView from "../../components/AnimateOnView";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Seo from "../../components/Seo";
 import {
   useDeleteApiPostsSlug,
@@ -18,6 +18,10 @@ import { useAuthStore } from "../../store/auth";
 import { useGetApiUserMe } from "../../api/users/users";
 import Button from "../../components/ui/Button";
 import toast from "react-hot-toast";
+import ComplaintForm from "./components/ComplaintForm";
+import Popup from "../../components/ui/Popup";
+import { usePostApiComplaints } from "../../api/complaints/complaints";
+import type { PostApiComplaintsBodyType } from "../../api/blogAPI.schemas";
 
 const PostPage = () => {
   const { slug } = useParams();
@@ -44,6 +48,8 @@ const PostPage = () => {
   const userCanModifyPost =
     user && (user.role === "admin" || user.id === post?.author?.id);
 
+  const complaintsEnabled = !!user && !!post && user.id !== post.author?.id;
+
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
     mutation: {
       onSuccess: () => {
@@ -60,6 +66,34 @@ const PostPage = () => {
     if (post?.slug) {
       deletePost({ slug: post.slug });
     }
+  };
+
+  const { mutate: submitComplaint, isPending: isSubmittingComplaint } =
+    usePostApiComplaints({
+      mutation: {
+        onSuccess: () => {
+          toast.success("Скаргу успішно надіслано");
+          setComplaintPopupOpen(false);
+        },
+      },
+    });
+
+  const [complaintPopupOpen, setComplaintPopupOpen] = useState(false);
+
+  const handleComplaintSubmit = (data: {
+    type: PostApiComplaintsBodyType;
+    description?: string;
+  }) => {
+    if (!post?.id) {
+      toast.error("Помилка: неможливо подати скаргу на цей пост.");
+      return;
+    }
+    submitComplaint({
+      data: {
+        postId: post.id,
+        ...data,
+      },
+    });
   };
 
   useEffect(() => {
@@ -110,6 +144,14 @@ const PostPage = () => {
                 onClick={() => navigate(`/post/edit/${post.slug}`)}
               >
                 Редагувати пост
+              </Button>
+            )}
+            {complaintsEnabled && (
+              <Button
+                variant="outline"
+                onClick={() => setComplaintPopupOpen(true)}
+              >
+                Поскаржитися на пост
               </Button>
             )}
             <ShareButton href={window.location.href} />
@@ -168,6 +210,16 @@ const PostPage = () => {
             </div>
           </div>
         )}
+        <Popup
+          open={complaintPopupOpen}
+          onClose={() => setComplaintPopupOpen(false)}
+        >
+          <ComplaintForm
+            onSubmit={handleComplaintSubmit}
+            onCancel={() => setComplaintPopupOpen(false)}
+            isLoading={isSubmittingComplaint}
+          />
+        </Popup>
       </div>
     </MainLayout>
   );

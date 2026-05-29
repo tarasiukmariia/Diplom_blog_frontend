@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 
 export interface SelectOption {
   label: string;
@@ -11,12 +11,13 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
 }
 
-const Select: React.FC<SelectProps> = ({ label, options, error, className = '', ...props }) => {
+const Select = forwardRef<HTMLSelectElement, SelectProps>(({ label, options, error, className = '', ...props }, ref) => {
   return (
     <div>
       {label && <label className="block mb-1 font-medium text-primary dark:text-primary">{label}</label>}
       <div className="relative">
         <select
+          ref={ref}
           className={`w-full h-[42px] min-w-[56px] px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-bg-input dark:bg-bg-input-dark border-border-input dark:border-border-input-dark text-text dark:text-text-light appearance-none pr-8 cursor-pointer transition-all duration-200 ${error ? 'border-error' : ''} ${className}`}
           {...props}
         >
@@ -37,6 +38,8 @@ const Select: React.FC<SelectProps> = ({ label, options, error, className = '', 
       {error && <div className="text-error text-xs mt-1">{error}</div>}
     </div>
   );
-};
+});
+
+Select.displayName = "Select";
 
 export default Select;
