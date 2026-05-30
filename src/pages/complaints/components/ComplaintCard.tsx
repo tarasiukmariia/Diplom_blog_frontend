@@ -19,8 +19,8 @@ interface ComplaintCardProps {
   status: ComplaintStatus;
   createdAt: string;
   complaintId: string;
-  refetchComplaints: () => void;
   setSlugSearch: (value: string) => void;
+  removeFromList: (id: string) => void;
 }
 
 const ComplaintCard: React.FC<ComplaintCardProps> = ({
@@ -30,8 +30,8 @@ const ComplaintCard: React.FC<ComplaintCardProps> = ({
   status,
   createdAt,
   complaintId,
-  refetchComplaints,
   setSlugSearch,
+  removeFromList,
 }) => {
   const navigate = useNavigate();
 
@@ -40,6 +40,7 @@ const ComplaintCard: React.FC<ComplaintCardProps> = ({
       mutation: {
         onSuccess: () => {
           navigate(`/post/${postSlug}`);
+          toast.success("Скаргу успішно оновлено");
         },
         onError: () => {
           toast.error("Помилка при оновленні статусу скарги");
@@ -52,7 +53,7 @@ const ComplaintCard: React.FC<ComplaintCardProps> = ({
       mutation: {
         onSuccess: () => {
           toast.success("Скаргу успішно видалено");
-          refetchComplaints();
+          removeFromList(complaintId);
         },
         onError: () => {
           toast.error("Помилка при видаленні скарги");

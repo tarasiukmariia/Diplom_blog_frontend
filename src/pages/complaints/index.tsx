@@ -18,11 +18,7 @@ const ComplaintsPage = () => {
 
   const debouncedPostSlug = useDebounce(postSlug, 300);
 
-  const {
-    data: complaintsData,
-    refetch,
-    isFetching: isLoading,
-  } = useGetApiComplaints({
+  const { data: complaintsData, isFetching: isLoading } = useGetApiComplaints({
     status: (status as ComplaintStatus) || undefined,
     postSlug: debouncedPostSlug || undefined,
     limit: 5,
@@ -73,18 +69,15 @@ const ComplaintsPage = () => {
     } else {
       setAllComplaints((prevComplaints) => [...prevComplaints, ...complaints]);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [complaintsData]);
 
   useEffect(() => {
     setPage(1);
   }, [status, debouncedPostSlug]);
 
-  const refetchComplaints = () => {
-    refetch();
-    setPostSlug("");
-    setStatus("");
-    setPage(1);
+  const removeFromList = (id: string) => {
+    setAllComplaints((prev) => prev.filter((complaint) => complaint.id !== id));
   };
 
   return (
@@ -125,7 +118,7 @@ const ComplaintsPage = () => {
                       ? new Date(complaint.createdAt).toLocaleDateString()
                       : "Дата невідома"
                   }
-                  refetchComplaints={refetchComplaints}
+                  removeFromList={removeFromList}
                   setSlugSearch={setPostSlug}
                 />
               </AnimateOnView>
