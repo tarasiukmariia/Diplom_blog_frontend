@@ -48,7 +48,7 @@ const PostPage = () => {
   const userCanModifyPost =
     user && (user.role === "admin" || user.id === post?.author?.id);
 
-  const complaintsEnabled = !!user && !!post && user.id !== post.author?.id;
+  const complaintsEnabled = !!user && !!post;
 
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
     mutation: {
@@ -75,6 +75,9 @@ const PostPage = () => {
           toast.success("Скаргу успішно надіслано");
           setComplaintPopupOpen(false);
         },
+        onError: () => {
+          toast.error("Помилка при надсиланні скарги");
+        },
       },
     });
 
@@ -90,7 +93,7 @@ const PostPage = () => {
     }
     submitComplaint({
       data: {
-        postId: post.id,
+        post: post.id,
         ...data,
       },
     });

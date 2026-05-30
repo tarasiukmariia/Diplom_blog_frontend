@@ -5,21 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "../../../components/ui/Button";
 import Textarea from "../../../components/ui/Textarea";
 import Select from "../../../components/ui/Select";
-import { PostApiComplaintsBodyType } from "../../../api/blogAPI.schemas";
+import { ComplaintType } from "../../../api/blogAPI.schemas";
 import Loader from "../../../components/ui/Loader";
 
 interface ComplaintFormProps {
-  onSubmit: (data: {
-    type: PostApiComplaintsBodyType;
-    description?: string;
-  }) => void;
+  onSubmit: (data: { type: ComplaintType; description?: string }) => void;
   onCancel: () => void;
   isLoading?: boolean;
 }
 
 const schema = z.object({
   type: z.enum(
-    Object.values(PostApiComplaintsBodyType) as [
+    Object.values(ComplaintType) as [
       "inappropriateContent",
       "spam",
       "harassment",
@@ -58,11 +55,11 @@ const ComplaintForm: React.FC<ComplaintFormProps> = ({
             options={[
               {
                 label: "Неприйнятний контент",
-                value: PostApiComplaintsBodyType.inappropriateContent,
+                value: ComplaintType.inappropriateContent,
               },
-              { label: "Спам", value: PostApiComplaintsBodyType.spam },
-              { label: "Образи", value: PostApiComplaintsBodyType.harassment },
-              { label: "Інше", value: PostApiComplaintsBodyType.other },
+              { label: "Спам", value: ComplaintType.spam },
+              { label: "Образи", value: ComplaintType.harassment },
+              { label: "Інше", value: ComplaintType.other },
             ]}
             error={errors.type?.message}
             {...register("type")}

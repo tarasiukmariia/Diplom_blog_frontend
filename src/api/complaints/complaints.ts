@@ -23,8 +23,8 @@ import type {
 
 import type {
   Complaint,
-  GetApiComplaints200,
   GetApiComplaintsParams,
+  GetComplaintsResponse,
   PatchApiComplaintsIdBody,
   PostApiComplaintsBody,
 } from "../blogAPI.schemas";
@@ -120,7 +120,7 @@ export const getApiComplaints = (
   params?: GetApiComplaintsParams,
   signal?: AbortSignal,
 ) => {
-  return customInstance<GetApiComplaints200>({
+  return customInstance<GetComplaintsResponse>({
     url: `/api/complaints`,
     method: "GET",
     params,

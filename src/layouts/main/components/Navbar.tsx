@@ -54,6 +54,13 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
+        {accessToken && user?.role === UserRole.admin && (
+          <Link to="/complaints">
+            <Button variant="ghost" className="px-3 py-2">
+              Скарги
+            </Button>
+          </Link>
+        )}
         {accessToken &&
           (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
             <Link to="/post/create">
@@ -112,6 +119,13 @@ const Navbar = () => {
             Галерея
           </Button>
         </Link>
+        {accessToken && user?.role === UserRole.admin && (
+          <Link to="/complaints" onClick={() => setSidebarOpen(false)}>
+            <Button variant="ghost" className="w-full justify-start">
+              Скарги
+            </Button>
+          </Link>
+        )}
         {accessToken &&
           (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
             <Link to="/post/create" onClick={() => setSidebarOpen(false)}>

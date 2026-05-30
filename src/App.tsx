@@ -13,6 +13,7 @@ import CreatePost from "./pages/create-post";
 import NotFoundPage from "./pages/404";
 import EditPost from "./pages/edit-post";
 import queryClient from "./utils/queryClient";
+import ComplaintsPage from "./pages/complaints";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
             <Route path="/post/:slug" element={<PostPage />} />
             <Route path="/post/create" element={<CreatePost />} />
             <Route path="/post/edit/:slug" element={<EditPost />} />
+            <Route path="/complaints" element={<ComplaintsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>

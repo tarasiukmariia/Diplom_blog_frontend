@@ -196,7 +196,7 @@ export interface Complaint {
   /** Complaint ID */
   id?: string;
   /** ID of the post the complaint is associated with */
-  postId?: string;
+  post?: string;
   /** Type of the complaint */
   type?: ComplaintType;
   /** Optional description of the complaint */
@@ -207,6 +207,65 @@ export interface Complaint {
   createdAt?: string;
   /** Timestamp when the complaint was last updated */
   updatedAt?: string;
+}
+
+/**
+ * Details of the post the complaint is associated with
+ */
+export type GetComplaintsResponseComplaintsItemPost = {
+  /** Post ID */
+  id?: string;
+  /** Post title */
+  title?: string;
+  /** Post slug */
+  slug?: string;
+};
+
+/**
+ * Type of the complaint
+ */
+export type GetComplaintsResponseComplaintsItemType =
+  (typeof GetComplaintsResponseComplaintsItemType)[keyof typeof GetComplaintsResponseComplaintsItemType];
+
+export const GetComplaintsResponseComplaintsItemType = {
+  inappropriateContent: "inappropriateContent",
+  spam: "spam",
+  harassment: "harassment",
+  other: "other",
+} as const;
+
+/**
+ * Status of the complaint
+ */
+export type GetComplaintsResponseComplaintsItemStatus =
+  (typeof GetComplaintsResponseComplaintsItemStatus)[keyof typeof GetComplaintsResponseComplaintsItemStatus];
+
+export const GetComplaintsResponseComplaintsItemStatus = {
+  pending: "pending",
+  reviewed: "reviewed",
+} as const;
+
+export type GetComplaintsResponseComplaintsItem = {
+  /** Complaint ID */
+  id?: string;
+  /** Details of the post the complaint is associated with */
+  post?: GetComplaintsResponseComplaintsItemPost;
+  /** Type of the complaint */
+  type?: GetComplaintsResponseComplaintsItemType;
+  /** Optional description of the complaint */
+  description?: string;
+  /** Status of the complaint */
+  status?: GetComplaintsResponseComplaintsItemStatus;
+  /** Timestamp when the complaint was created */
+  createdAt?: string;
+  /** Timestamp when the complaint was last updated */
+  updatedAt?: string;
+};
+
+export interface GetComplaintsResponse {
+  complaints?: GetComplaintsResponseComplaintsItem[];
+  /** Total number of complaints */
+  total?: number;
 }
 
 export type PostApiAuthRefresh200 = {
@@ -229,7 +288,7 @@ export const PostApiComplaintsBodyType = {
 
 export type PostApiComplaintsBody = {
   /** ID of the post the complaint is associated with */
-  postId: string;
+  post: string;
   /** Type of the complaint */
   type: PostApiComplaintsBodyType;
   /** Optional description of the complaint */
@@ -241,6 +300,10 @@ export type GetApiComplaintsParams = {
    * Filter complaints by status
    */
   status?: GetApiComplaintsStatus;
+  /**
+   * Filter complaints by the slug of the associated post
+   */
+  postSlug?: string;
   /**
    * Page number for pagination
    * @minimum 1
@@ -261,12 +324,6 @@ export const GetApiComplaintsStatus = {
   pending: "pending",
   reviewed: "reviewed",
 } as const;
-
-export type GetApiComplaints200 = {
-  complaints?: Complaint[];
-  /** Total number of complaints */
-  total?: number;
-};
 
 /**
  * New status of the complaint
