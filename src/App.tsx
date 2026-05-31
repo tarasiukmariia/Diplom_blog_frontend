@@ -19,7 +19,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <HelmetProvider>
-        <Toaster position="top-center" toastOptions={{ duration: 2000 }} />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            duration: 2800,
+            className:
+              "!rounded-xl !border !border-border/40 !bg-surface !text-text !shadow-lg dark:!border-border-dark/50 dark:!bg-surface-dark dark:!text-text-light",
+          }}
+        />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<HomePage />} />

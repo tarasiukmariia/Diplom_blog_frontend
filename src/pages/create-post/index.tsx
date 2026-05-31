@@ -6,6 +6,7 @@ import type { PostFormValues } from "../../components/PostForm";
 import MainLayout from "../../layouts/main/MainLayout";
 import Seo from "../../components/Seo";
 import withAuth from "../../hocs/withAuth";
+import { unsplash } from "../../constants/unsplashPlaceholders";
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const CreatePost = () => {
       <Seo
         title="Створити пост | Блог візажиста Марії"
         description="Створіть або відредагуйте пост, щоб поділитися своїми думками, ідеями та натхненням."
-        image="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80"
+        image={unsplash.makeupBrushes.w400}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
       <PostForm

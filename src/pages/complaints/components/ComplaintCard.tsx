@@ -1,5 +1,6 @@
 import React from "react";
 import Button from "../../../components/ui/Button";
+import Badge from "../../../components/ui/Badge";
 import {
   ComplaintStatus,
   type ComplaintType,
@@ -10,7 +11,13 @@ import {
   usePatchApiComplaintsId,
 } from "../../../api/complaints/complaints";
 import toast from "react-hot-toast";
-import Loader from "../../../components/ui/Loader";
+
+const typeLabels: Record<string, string> = {
+  inappropriateContent: "Неприйнятний контент",
+  spam: "Спам",
+  harassment: "Образи",
+  other: "Інше",
+};
 
 interface ComplaintCardProps {
   postSlug: string;
@@ -40,11 +47,9 @@ const ComplaintCard: React.FC<ComplaintCardProps> = ({
       mutation: {
         onSuccess: () => {
           navigate(`/post/${postSlug}`);
-          toast.success("Скаргу успішно оновлено");
+          toast.success("Скаргу переглянуто");
         },
-        onError: () => {
-          toast.error("Помилка при оновленні статусу скарги");
-        },
+        onError: () => toast.error("Помилка при оновленні статусу скарги"),
       },
     });
 
@@ -52,77 +57,75 @@ const ComplaintCard: React.FC<ComplaintCardProps> = ({
     useDeleteApiComplaintsId({
       mutation: {
         onSuccess: () => {
-          toast.success("Скаргу успішно видалено");
+          toast.success("Скаргу видалено");
           removeFromList(complaintId);
         },
-        onError: () => {
-          toast.error("Помилка при видаленні скарги");
-        },
+        onError: () => toast.error("Помилка при видаленні скарги"),
       },
     });
-
-  const handleCheckComplaint = () => {
-    updateComplaintStatus({
-      id: complaintId,
-      data: {
-        status: ComplaintStatus.reviewed,
-      },
-    });
-  };
-
-  const handleDeleteComplaint = () => {
-    deleteComplaint({
-      id: complaintId,
-    });
-  };
 
   return (
-    <div className="p-6 bg-surface shadow-sm border border-transparent rounded-[8px] transition-all duration-300 hover:shadow-md hover:border-primary dark:bg-surface-dark dark:shadow-[0_1px_6px_0_rgba(164,143,122,0.10)] dark:hover:shadow-[0_2px_12px_0_rgba(164,143,122,0.15)] dark:hover:border-primary w-full flex flex-col sm:flex-row gap-4">
-      <div className="flex-1">
-        <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 dark:text-primary">
-          Скарга на пост: <span className="break-words">{postSlug}</span>
-        </h3>
-        <p className="text-sm text-text-muted dark:text-text-muted-dark mb-2">
-          Тип: {type}
-        </p>
+    <div className="flex w-full flex-col gap-5 rounded-2xl border border-border/25 bg-surface p-5 shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:border-primary/35 hover:shadow-md dark:border-border-dark/35 dark:bg-surface-dark dark:ring-white/5 sm:flex-row sm:gap-6 sm:p-6">
+      <div className="min-w-0 flex-1">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h3 className="font-display text-base font-semibold text-primary dark:text-primary-light sm:text-lg">
+            Скарга на пост:
+          </h3>
+          <button
+            type="button"
+            onClick={() => setSlugSearch(postSlug)}
+            className="cursor-pointer break-all rounded-lg bg-primary-light/20 px-2 py-0.5 font-mono text-sm text-primary transition-colors hover:bg-primary-light/40 dark:bg-primary/15 dark:text-primary-light dark:hover:bg-primary/25"
+          >
+            {postSlug}
+          </button>
+        </div>
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <Badge color={status === ComplaintStatus.pending ? "error" : "success"}>
+            {status === ComplaintStatus.pending ? "Очікує розгляду" : "Розглянуто"}
+          </Badge>
+          <Badge color="muted">{typeLabels[type] || type}</Badge>
+        </div>
         {description && (
-          <p className="text-sm text-text-muted dark:text-text-muted-dark mb-2">
-            Опис: {description}
+          <p className="mb-2 text-sm leading-relaxed text-text-muted dark:text-text-muted-dark">
+            {description}
           </p>
         )}
-        <p className="text-sm text-text-muted dark:text-text-muted-dark mb-2">
-          Статус:{" "}
-          <span className="text-primary">
-            {status === "pending" ? "Очікує розгляду" : "Розглянуто"}
-          </span>
-        </p>
-        <p className="text-xs text-text-muted dark:text-text-muted-dark italic">
-          Створено: {createdAt}
+        <p className="text-xs italic text-text-muted/70 dark:text-text-muted-dark/70">
+          {createdAt}
         </p>
       </div>
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-2 mt-4 md:mt-0">
+      <div className="flex shrink-0 flex-row flex-wrap items-start gap-2 sm:flex-col sm:items-end">
         {status === ComplaintStatus.pending && (
           <Button
+            size="sm"
             variant="outline"
-            onClick={handleCheckComplaint}
-            className="w-full md:w-auto"
+            onClick={() =>
+              updateComplaintStatus({
+                id: complaintId,
+                data: { status: ComplaintStatus.reviewed },
+              })
+            }
+            isLoading={isUpdatingStatus}
+            disabled={isUpdatingStatus}
           >
-            {isUpdatingStatus ? <Loader /> : "Переглянути"}
+            Переглянути
           </Button>
         )}
         <Button
-          variant="ghost"
-          onClick={handleDeleteComplaint}
-          className="w-full md:w-auto"
+          size="sm"
+          variant="soft"
+          onClick={() => navigate(`/post/${postSlug}`)}
         >
-          {isDeleting ? <Loader /> : "Видалити"}
+          До поста
         </Button>
         <Button
+          size="sm"
           variant="ghost"
-          onClick={() => setSlugSearch(postSlug)}
-          className="w-full md:w-auto"
+          onClick={() => deleteComplaint({ id: complaintId })}
+          isLoading={isDeleting}
+          disabled={isDeleting}
         >
-          Шукати за slug
+          Видалити
         </Button>
       </div>
     </div>

@@ -38,74 +38,71 @@ const ComplaintsPage = () => {
 
   useEffect(() => {
     if (isLoading || !hasMore) return;
-
     const callback = (entries: IntersectionObserverEntry[]) => {
-      if (entries[0].isIntersecting) {
-        setPage((prevPage) => prevPage + 1);
-      }
+      if (entries[0].isIntersecting) setPage((prev) => prev + 1);
     };
-
     if (observer.current) observer.current.disconnect();
-
     observer.current = new IntersectionObserver(callback);
-    if (lastComplaintRef.current)
-      observer.current.observe(lastComplaintRef.current);
-
-    return () => {
-      if (observer.current) observer.current.disconnect();
-    };
-  }, [isLoading, hasMore, lastComplaintRef]);
+    if (lastComplaintRef.current) observer.current.observe(lastComplaintRef.current);
+    return () => { if (observer.current) observer.current.disconnect(); };
+  }, [isLoading, hasMore]);
 
   useEffect(() => {
     const total = complaintsData?.data.total || 0;
     setTotalComplaints(total);
-
-    if (!complaints.length && page !== 1) {
-      return;
-    }
-
+    if (!complaints.length && page !== 1) return;
     if (page === 1) {
       setAllComplaints(complaints);
     } else {
-      setAllComplaints((prevComplaints) => [...prevComplaints, ...complaints]);
+      setAllComplaints((prev) => [...prev, ...complaints]);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [complaintsData]);
+  }, [complaintsData, page, complaints]);
 
   useEffect(() => {
     setPage(1);
   }, [status, debouncedPostSlug]);
 
   const removeFromList = (id: string) => {
-    setAllComplaints((prev) => prev.filter((complaint) => complaint.id !== id));
+    setAllComplaints((prev) => prev.filter((c) => c.id !== id));
   };
 
   return (
     <MainLayout>
       <Seo
         title="Скарги | Блог візажиста Марії"
-        description="Перегляньте та керуйте скаргами на ваші публікації."
-        image="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80"
+        description="Перегляньте та керуйте скаргами на публікації."
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
-      <section className="max-w-5xl mx-auto py-8 px-4">
-        <h1 className="text-3xl font-bold text-primary mb-6">Скарги</h1>
+      <section className="mx-auto max-w-4xl px-1 py-8 sm:px-4">
+        <AnimateOnView delay={0}>
+          <div className="mb-8">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
+              Адмін-панель
+            </p>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-primary dark:text-primary-light sm:text-4xl">
+              Скарги
+            </h1>
+          </div>
+        </AnimateOnView>
+
         <ComplaintsFilter
           status={status}
           postSlug={postSlug}
           onStatusChange={setStatus}
           onPostSlugChange={setPostSlug}
         />
+
         {isLoading && !allComplaints.length ? (
-          <div className="flex justify-center py-8">
-            <Loader />
+          <div className="flex justify-center py-12">
+            <Loader size={36} />
           </div>
         ) : allComplaints.length > 0 ? (
           <div className="space-y-4">
             {allComplaints.map((complaint, index) => (
               <AnimateOnView
-                key={complaint.id || "unknown"}
-                delay={(index % 3) * 100}
+                key={complaint.id || index}
+                delay={(index % 5) * 60}
+                variant="slide-up"
               >
                 <ComplaintCard
                   complaintId={complaint.id || "unknown"}
@@ -115,7 +112,11 @@ const ComplaintsPage = () => {
                   status={complaint.status || "pending"}
                   createdAt={
                     complaint.createdAt
-                      ? new Date(complaint.createdAt).toLocaleDateString()
+                      ? new Date(complaint.createdAt).toLocaleDateString("uk-UA", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
                       : "Дата невідома"
                   }
                   removeFromList={removeFromList}
@@ -125,17 +126,24 @@ const ComplaintsPage = () => {
             ))}
           </div>
         ) : (
-          <p className="text-text-muted">Немає скарг для відображення.</p>
-        )}
-        {allComplaints.length > 0 && (hasMore || isLoading) && (
-          <>
-            <div
-              className="flex justify-center items-center pt-20"
-              ref={lastComplaintRef}
-            >
-              <Loader size={24} />
+          <AnimateOnView delay={0}>
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border/40 py-20 text-center dark:border-border-dark/50">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary/50 dark:text-primary-light/50" aria-hidden>
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="M9 12h6M9 16h4" />
+              </svg>
+              <p className="text-lg font-medium text-text-muted dark:text-text-muted-dark">
+                Немає скарг для відображення
+              </p>
             </div>
-          </>
+          </AnimateOnView>
+        )}
+
+        {allComplaints.length > 0 && (hasMore || isLoading) && (
+          <div ref={lastComplaintRef} className="flex items-center justify-center pt-16">
+            <Loader size={24} />
+          </div>
         )}
       </section>
     </MainLayout>

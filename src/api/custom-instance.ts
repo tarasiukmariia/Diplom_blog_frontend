@@ -2,6 +2,8 @@ import axios from "axios";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuthStore } from "../store/auth";
 
+const SESSION_FLAG = "auth_redirected_once";
+
 export const customInstance = async <T = unknown>(
   config: AxiosRequestConfig,
 ): Promise<AxiosResponse<T>> => {
@@ -13,7 +15,8 @@ export const customInstance = async <T = unknown>(
     withCredentials: true,
   });
 
-  const { accessToken, setToken, clear } = useAuthStore.getState();
+  const { accessToken, setToken, clear, setGuestMode } =
+    useAuthStore.getState();
 
   if (accessToken) {
     config.headers = {
@@ -49,10 +52,18 @@ export const customInstance = async <T = unknown>(
 
         return await instance.request<T>(config);
       } catch (refreshError) {
-        const currentPath = window.location.pathname + window.location.search;
-        localStorage.setItem("redirectPath", currentPath);
         clear();
-        window.location.href = "/login";
+
+        if (sessionStorage.getItem(SESSION_FLAG)) {
+          setGuestMode(true);
+        } else {
+          const currentPath =
+            window.location.pathname + window.location.search;
+          localStorage.setItem("redirectPath", currentPath);
+          sessionStorage.setItem(SESSION_FLAG, "1");
+          window.location.href = "/login";
+        }
+
         throw refreshError;
       }
     }
@@ -60,3 +71,7 @@ export const customInstance = async <T = unknown>(
     throw error;
   }
 };
+
+export function clearAuthRedirectFlag() {
+  sessionStorage.removeItem(SESSION_FLAG);
+}

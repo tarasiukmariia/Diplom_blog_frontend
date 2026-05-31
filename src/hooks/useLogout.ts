@@ -1,6 +1,7 @@
 import { useAuthStore } from "../store/auth";
 import { useNavigate } from "react-router-dom";
 import { usePostApiAuthLogout } from "../api/auth/auth";
+import { clearAuthRedirectFlag } from "../api/custom-instance";
 import toast from "react-hot-toast";
 import queryClient from "../utils/queryClient";
 
@@ -12,6 +13,7 @@ export const useLogout = () => {
     mutation: {
       onSuccess: () => {
         clear();
+        clearAuthRedirectFlag();
         queryClient.clear();
         navigate("/login");
       },

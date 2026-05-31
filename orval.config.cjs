@@ -6,6 +6,7 @@ module.exports = {
       target: "./src/api",
       client: "react-query",
       override: {
+        header: () => [],
         mutator: {
           path: "./src/api/custom-instance.ts",
           name: "customInstance",
