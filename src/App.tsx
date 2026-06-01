@@ -18,6 +18,7 @@ import ModerationPage from "./pages/moderation";
 import ArtistsPage from "./pages/artists";
 import ArtistProfilePage from "./pages/artist";
 import BookingsPage from "./pages/bookings";
+import AiChatWidget from "./components/ai-chat/AiChatWidget";
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
             <Route path="/moderation" element={<ModerationPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          <AiChatWidget />
         </BrowserRouter>
       </HelmetProvider>
     </QueryClientProvider>

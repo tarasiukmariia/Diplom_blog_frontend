@@ -6,7 +6,6 @@ import Button from "../../../components/ui/Button";
 import Sidebar from "../../../components/Sidebar";
 import { useGetApiUserMe } from "../../../api/users/users";
 import { useAuthStore } from "../../../store/auth";
-import { useLogout } from "../../../hooks/useLogout";
 import Loader from "../../../components/ui/Loader";
 import axios from "axios";
 import { UserRole } from "../../../api/blogAPI.schemas";
@@ -116,7 +115,6 @@ const Navbar = () => {
     },
   });
   const user = data?.data;
-  const logout = useLogout();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -178,14 +176,6 @@ const Navbar = () => {
           {user?.username && accessToken ? (
             <div className="ml-1 flex items-center gap-2 pl-2">
               <UserBadge username={user.username} avatar={user.avatar} />
-              <Button
-                variant="outline"
-                onClick={() => logout.mutate()}
-                disabled={logout.status === "pending"}
-                isLoading={logout.status === "pending"}
-              >
-                Вийти
-              </Button>
             </div>
           ) : (
             <Button
@@ -270,18 +260,6 @@ const Navbar = () => {
         {accessToken && !isLoading ? (
           <div className="mt-2 flex flex-col gap-3 border-t border-border/30 pt-4 dark:border-border-dark/40">
             <UserBadge username={user?.username || ""} avatar={user?.avatar} />
-            <Button
-              variant="outline"
-              className="w-full justify-center"
-              onClick={() => {
-                logout.mutate();
-                setSidebarOpen(false);
-              }}
-              disabled={logout.status === "pending"}
-              isLoading={logout.status === "pending"}
-            >
-              Вийти
-            </Button>
           </div>
         ) : isLoading && !guestMode ? (
           <div className="mt-2 flex justify-center py-4">

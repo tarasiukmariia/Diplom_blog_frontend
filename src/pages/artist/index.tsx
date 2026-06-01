@@ -24,6 +24,7 @@ import {
   usePostApiSubscriptionsArtistId,
 } from "../../api/subscriptions/subscriptions";
 import { useAuthStore } from "../../store/auth";
+import { useLogout } from "../../hooks/useLogout";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { UserRole, type SubscriptionArtist, type User } from "../../api/blogAPI.schemas";
@@ -84,6 +85,7 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const { accessToken, guestMode } = useAuthStore();
+  const logout = useLogout();
   const isMePage = mode === "me";
 
   const [popupIndex, setPopupIndex] = useState<number | null>(null);
@@ -444,6 +446,17 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
                         onChange={handleReaderAvatarChange}
                       />
                     </label>
+                  )}
+                  {isOwner && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => logout.mutate()}
+                      disabled={logout.status === "pending"}
+                      isLoading={logout.status === "pending"}
+                    >
+                      Вийти
+                    </Button>
                   )}
                   {canManageSubscription && (
                     <div className="flex flex-col gap-1">
