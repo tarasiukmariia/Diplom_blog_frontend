@@ -8,7 +8,7 @@ const NotFoundPage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Сторінка не знайдена | Блог візажиста Марії"
+        title="Сторінка не знайдена | GlowHub"
         description="Сторінка, яку ви шукаєте, не існує. Поверніться на головну або скористайтеся меню."
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

@@ -12,10 +12,12 @@ import toast from "react-hot-toast";
 const guestSchema = z.object({
   name: z.string().min(2, { message: "Ім'я — мінімум 2 символи" }),
   email: z.string().email({ message: "Введіть коректний email" }),
+  phone: z.string().optional(),
   message: z.string().optional(),
 });
 
 const authSchema = z.object({
+  phone: z.string().optional(),
   message: z.string().optional(),
 });
 
@@ -93,7 +95,13 @@ const GuestBookingForm = ({
 
   const onSubmit = (data: GuestFormValues) => {
     createBooking({
-      data: { name: data.name, email: data.email, message: data.message, artistId },
+      data: {
+        name: data.name,
+        email: data.email,
+        phone: data.phone || undefined,
+        message: data.message,
+        artistId,
+      },
     });
   };
 
@@ -111,6 +119,14 @@ const GuestBookingForm = ({
         placeholder="your@email.com"
         error={errors.email?.message}
         {...register("email")}
+      />
+      <TextField
+        label="Телефон"
+        type="tel"
+        placeholder="+380..."
+        hint="Необов'язково, але допоможе майстру швидше зв'язатися"
+        error={errors.phone?.message}
+        {...register("phone")}
       />
       <MessageArea register={register as unknown as ReturnType<typeof useForm<AuthFormValues>>["register"]} />
       <Button type="submit" isLoading={isPending} disabled={isPending} className="w-full justify-center">
@@ -150,7 +166,13 @@ const AuthBookingForm = ({
 
   const onSubmit = (data: AuthFormValues) => {
     createBooking({
-      data: { name: userName, email: userEmail, message: data.message, artistId },
+      data: {
+        name: userName,
+        email: userEmail,
+        phone: data.phone || undefined,
+        message: data.message,
+        artistId,
+      },
     });
   };
 
@@ -161,6 +183,13 @@ const AuthBookingForm = ({
         <span className="font-medium text-primary dark:text-primary-light">{userName}</span>
         {" "}({userEmail})
       </p>
+      <TextField
+        label="Телефон"
+        type="tel"
+        placeholder="+380..."
+        hint="Необов'язково, але допоможе майстру швидше зв'язатися"
+        {...register("phone")}
+      />
       <MessageArea register={register} />
       <Button type="submit" isLoading={isPending} disabled={isPending} className="w-full justify-center">
         Записатися на консультацію

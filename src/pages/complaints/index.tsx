@@ -69,7 +69,7 @@ const ComplaintsPage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Скарги | Блог візажиста Марії"
+        title="Скарги | GlowHub"
         description="Перегляньте та керуйте скаргами на публікації."
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

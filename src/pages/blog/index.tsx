@@ -161,7 +161,7 @@ const BlogPage = () => {
     <MainLayout>
       <Seo
         title="Блог | GlowHub"
-        description="Читайте корисні статті, поради, огляди та тренди макіяжу від професійного візажиста Марії."
+        description="Читайте корисні статті, поради, огляди та тренди макіяжу від візажистів GlowHub."
         image={defaultPostCardImage}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

@@ -38,8 +38,8 @@ const CreatePost = () => {
   return (
     <MainLayout>
       <Seo
-        title="Створити пост | Блог візажиста Марії"
-        description="Створіть або відредагуйте пост, щоб поділитися своїми думками, ідеями та натхненням."
+        title="Створити пост | GlowHub"
+        description="Створіть пост для GlowHub, щоб поділитися порадами, ідеями та натхненням з читачами платформи."
         image={unsplash.makeupBrushes.w400}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

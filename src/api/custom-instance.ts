@@ -3,12 +3,13 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuthStore } from "../store/auth";
 
 const SESSION_FLAG = "auth_redirected_once";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
 export const customInstance = async <T = unknown>(
   config: AxiosRequestConfig,
 ): Promise<AxiosResponse<T>> => {
   const instance = axios.create({
-    baseURL: "http://localhost:3000",
+    baseURL: API_BASE_URL,
     headers: {
       "Content-Type": "application/json",
     },
