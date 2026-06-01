@@ -15,9 +15,10 @@ import PostCard from "../../components/PostCard";
 import { useGetApiArtistById, usePutApiArtistsMe, getGetApiArtistByIdQueryKey } from "../../api/artists/artists";
 import { useGetApiGallery, usePostApiGalleryUpload, useDeleteApiGalleryId } from "../../api/gallery/gallery";
 import { useGetApiPosts } from "../../api/posts/posts";
-import { getGetApiUserMeQueryKey, useGetApiUserMe } from "../../api/users/users";
+import { getGetApiUserMeQueryKey, useGetApiUserMe, usePutApiUserMeAvatar } from "../../api/users/users";
 import {
   getGetApiSubscriptionsArtistIdMeQueryKey,
+  useGetApiSubscriptionsMe,
   useDeleteApiSubscriptionsArtistId,
   useGetApiSubscriptionsArtistIdMe,
   usePostApiSubscriptionsArtistId,
@@ -25,7 +26,7 @@ import {
 import { useAuthStore } from "../../store/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { UserRole } from "../../api/blogAPI.schemas";
+import { UserRole, type SubscriptionArtist, type User } from "../../api/blogAPI.schemas";
 
 const profileSchema = z.object({
   bio: z.string().optional(),
@@ -39,6 +40,9 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 type ArtistProfilePageProps = {
   mode?: "public" | "me";
 };
+
+const getSubscriptionArtist = (artist: SubscriptionArtist | undefined): User | null =>
+  artist && typeof artist === "object" ? artist : null;
 
 const PlusIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -99,6 +103,7 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
   const artistId = artist?.id;
   const isOwner = isMePage;
   const isArtist = artist?.role === "writer";
+  const isReaderAccount = isMePage && me?.role === UserRole.reader;
   const canManageSubscription =
     !!artistId && !isOwner && isArtist && me?.role === UserRole.reader;
 
@@ -113,6 +118,15 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
     { query: { enabled: !!artistId && isArtist } }
   );
   const posts = postsData?.data?.posts || [];
+
+  const { data: mySubscriptionsData, isLoading: isSubscriptionsLoading } =
+    useGetApiSubscriptionsMe({
+      query: {
+        enabled: isReaderAccount,
+        refetchOnWindowFocus: false,
+      },
+    });
+  const mySubscriptions = mySubscriptionsData?.data || [];
 
   const { data: subscriptionStatus, isLoading: isSubscriptionLoading } =
     useGetApiSubscriptionsArtistIdMe(artistId || "", {
@@ -189,6 +203,21 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
     },
   });
 
+  const { mutate: updateMyAvatar, isPending: isUpdatingAvatar } =
+    usePutApiUserMeAvatar({
+      mutation: {
+        onSuccess: () => {
+          toast.success("Аватар оновлено");
+          setAvatarPreview(null);
+          queryClient.invalidateQueries({ queryKey: getGetApiUserMeQueryKey() });
+        },
+        onError: () => {
+          toast.error("Не вдалося оновити аватар");
+          setAvatarPreview(null);
+        },
+      },
+    });
+
   const {
     register,
     handleSubmit,
@@ -242,6 +271,15 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
     }
   };
 
+  const handleReaderAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setAvatarPreview(URL.createObjectURL(file));
+    updateMyAvatar({ data: { avatar: file } });
+    e.target.value = "";
+  };
+
   const handleUploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) uploadImage({ data: { image: file } });
@@ -293,6 +331,7 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
   }
 
   const popupImg = popupIndex !== null ? images[popupIndex]?.url : null;
+  const profileAvatar = avatarPreview || artist.avatar;
 
   return (
     <MainLayout>
@@ -316,9 +355,9 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
           <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center">
             <AnimateOnView delay={0} variant="scale">
               <div className="relative">
-                {artist.avatar ? (
+                {profileAvatar ? (
                   <img
-                    src={artist.avatar}
+                    src={profileAvatar}
                     alt={artist.username}
                     className="h-28 w-28 rounded-full border-4 border-primary/30 object-cover shadow-xl dark:border-primary-light/30 sm:h-36 sm:w-36"
                   />
@@ -394,6 +433,18 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
                       </Link>
                     </>
                   )}
+                  {isReaderAccount && (
+                    <label className="cursor-pointer rounded-full border border-border/30 bg-surface/60 px-3 py-1.5 text-sm text-text-muted transition-all hover:border-primary/40 hover:text-primary dark:border-border-dark/40 dark:bg-surface-dark/60 dark:text-text-muted-dark dark:hover:text-primary-light">
+                      {isUpdatingAvatar ? "Оновлення..." : "Оновити аватар"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        disabled={isUpdatingAvatar}
+                        onChange={handleReaderAvatarChange}
+                      />
+                    </label>
+                  )}
                   {canManageSubscription && (
                     <div className="flex flex-col gap-1">
                       <Button
@@ -420,6 +471,81 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        {isReaderAccount && (
+          <section className="mb-12">
+            <AnimateOnView delay={0}>
+              <div className="mb-6">
+                <h2 className="font-display text-2xl font-semibold text-text dark:text-text-light">
+                  Мої підписки
+                </h2>
+                <p className="mt-2 text-sm text-text-muted dark:text-text-muted-dark">
+                  Автори, від яких ви отримуєте email-сповіщення про нові пости.
+                </p>
+              </div>
+            </AnimateOnView>
+
+            {isSubscriptionsLoading ? (
+              <div className="flex justify-center py-10">
+                <Loader size={32} />
+              </div>
+            ) : mySubscriptions.length === 0 ? (
+              <AnimateOnView>
+                <div className="rounded-2xl border border-dashed border-border/40 py-12 text-center dark:border-border-dark/50">
+                  <p className="text-text-muted dark:text-text-muted-dark">
+                    Ви ще не підписані на авторів
+                  </p>
+                  <Link
+                    to="/artists"
+                    className="mt-3 inline-flex text-sm font-medium text-primary hover:text-primary-hover dark:text-primary-light"
+                  >
+                    Перейти до візажистів
+                  </Link>
+                </div>
+              </AnimateOnView>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {mySubscriptions.map((subscription, index) => {
+                  const subscribedArtist = getSubscriptionArtist(subscription.artist);
+
+                  if (!subscribedArtist?.id) return null;
+
+                  return (
+                    <AnimateOnView
+                      key={subscription.id || subscribedArtist.id}
+                      delay={(index % 3) * 70}
+                    >
+                      <Link
+                        to={`/artist/${subscribedArtist.id}`}
+                        className="flex h-full items-center gap-4 rounded-2xl border border-border/30 bg-surface p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md dark:border-border-dark/40 dark:bg-surface-dark"
+                      >
+                        {subscribedArtist.avatar ? (
+                          <img
+                            src={subscribedArtist.avatar}
+                            alt={subscribedArtist.username}
+                            className="h-14 w-14 shrink-0 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-semibold uppercase text-primary dark:bg-primary/25 dark:text-primary-light">
+                            {subscribedArtist.username?.slice(0, 1)}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className="truncate font-semibold text-text dark:text-text-light">
+                            {subscribedArtist.username}
+                          </h3>
+                          <p className="mt-1 line-clamp-2 text-sm text-text-muted dark:text-text-muted-dark">
+                            {subscribedArtist.bio || "Переглянути профіль автора"}
+                          </p>
+                        </div>
+                      </Link>
+                    </AnimateOnView>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Gallery + Booking sidebar — only for artists */}
         {isArtist && (
           <div className={`mb-12 grid gap-10 ${isOwner ? "" : "lg:grid-cols-[1fr_360px]"}`}>

@@ -94,9 +94,17 @@ const CommentsSection = ({
                   ) : (
                     <>
                       <div className="mb-2 flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-light/50 to-primary/30 text-sm font-semibold uppercase text-primary dark:from-primary/40 dark:to-primary/20 dark:text-primary-light">
-                          {(c.author?.username || "А").slice(0, 1)}
-                        </span>
+                        {c.author?.avatar ? (
+                          <img
+                            src={c.author.avatar}
+                            alt={c.author.username || "Автор коментаря"}
+                            className="h-8 w-8 shrink-0 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-light/50 to-primary/30 text-sm font-semibold uppercase text-primary dark:from-primary/40 dark:to-primary/20 dark:text-primary-light">
+                            {(c.author?.username || "А").slice(0, 1)}
+                          </span>
+                        )}
                         <div className="flex flex-1 flex-wrap items-baseline gap-2">
                           <span className="font-semibold text-text dark:text-text-light">
                             {c.author?.username || "Анонім"}

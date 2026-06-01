@@ -82,6 +82,8 @@ export type CommentAuthor = {
   id?: string;
   /** Username of the author */
   username?: string;
+  /** Avatar URL of the author */
+  avatar?: string;
 };
 
 export interface Comment {
@@ -539,4 +541,9 @@ export const PatchApiPostsSlugStatusBodyStatus = {
 
 export type PatchApiPostsSlugStatusBody = {
   status: PatchApiPostsSlugStatusBodyStatus;
+};
+
+export type PutApiUserMeAvatarBody = {
+  /** Avatar image file */
+  avatar: Blob;
 };

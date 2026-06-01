@@ -17,7 +17,7 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { User } from "../blogAPI.schemas";
+import type { PutApiUserMeAvatarBody, User } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
 
@@ -144,6 +144,89 @@ export function useGetApiUserMe<
   return query;
 }
 
+/**
+ * @summary Update current user avatar
+ */
+export const putApiUserMeAvatar = (
+  putApiUserMeAvatarBody: PutApiUserMeAvatarBody,
+) => {
+  const formData = new FormData();
+  formData.append(`avatar`, putApiUserMeAvatarBody.avatar);
+
+  return customInstance<User>({
+    url: `/api/user/me/avatar`,
+    method: "PUT",
+    headers: { "Content-Type": "multipart/form-data" },
+    data: formData,
+  });
+};
+
+export const getPutApiUserMeAvatarMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putApiUserMeAvatar>>,
+    TError,
+    { data: PutApiUserMeAvatarBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putApiUserMeAvatar>>,
+  TError,
+  { data: PutApiUserMeAvatarBody },
+  TContext
+> => {
+  const mutationKey = ["putApiUserMeAvatar"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putApiUserMeAvatar>>,
+    { data: PutApiUserMeAvatarBody }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return putApiUserMeAvatar(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutApiUserMeAvatarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putApiUserMeAvatar>>
+>;
+export type PutApiUserMeAvatarMutationBody = PutApiUserMeAvatarBody;
+export type PutApiUserMeAvatarMutationError = unknown;
+
+/**
+ * @summary Update current user avatar
+ */
+export const usePutApiUserMeAvatar = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putApiUserMeAvatar>>,
+      TError,
+      { data: PutApiUserMeAvatarBody },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putApiUserMeAvatar>>,
+  TError,
+  { data: PutApiUserMeAvatarBody },
+  TContext
+> => {
+  const mutationOptions = getPutApiUserMeAvatarMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
 /**
  * @summary Get user by ID
  */

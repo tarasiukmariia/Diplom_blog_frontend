@@ -607,7 +607,7 @@ export const putApiPostsSlug = (
 };
 
 export const getPutApiPostsSlugMutationOptions = <
-  TError = unknown,
+  TError = null,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -647,12 +647,12 @@ export type PutApiPostsSlugMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiPostsSlug>>
 >;
 export type PutApiPostsSlugMutationBody = UpdatePostRequest;
-export type PutApiPostsSlugMutationError = unknown;
+export type PutApiPostsSlugMutationError = null;
 
 /**
  * @summary Update a post by slug
  */
-export const usePutApiPostsSlug = <TError = unknown, TContext = unknown>(
+export const usePutApiPostsSlug = <TError = null, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof putApiPostsSlug>>,

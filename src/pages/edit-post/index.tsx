@@ -26,7 +26,7 @@ const EditPost = () => {
         navigate(`/post/${slug}`);
         toast.success("Зміни відправлено на модерацію");
       },
-      onError: (error) => {
+      onError: (error: unknown) => {
         if (axios.isAxiosError(error) && error.response?.status === 409) {
           toast.error(pendingReviewMessage);
           return;
