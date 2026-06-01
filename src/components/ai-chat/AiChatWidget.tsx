@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { clearAiChat, getAiChat, sendAiChatMessage } from "../../api/chat/chat";
 import type { AiChatMessage } from "../../api/chat/chat";
@@ -76,13 +77,15 @@ const AiChatWidget = () => {
   const [optimisticMessages, setOptimisticMessages] = useState<AiChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const queryClient = useQueryClient();
+  const { pathname } = useLocation();
   const { guestMode } = useAuthStore();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   const { data: userResponse } = useGetApiUserMe({
     query: {
       retry: false,
       refetchOnWindowFocus: false,
-      enabled: !guestMode,
+      enabled: !guestMode && !isAuthPage,
     },
   });
 
@@ -137,7 +140,7 @@ const AiChatWidget = () => {
     }
   }, [isOpen, visibleMessages.length, sendMutation.isPending]);
 
-  if (!canUseChat) {
+  if (isAuthPage || !canUseChat) {
     return null;
   }
 

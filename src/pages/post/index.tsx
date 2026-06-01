@@ -8,6 +8,9 @@ import AnimateOnView from "../../components/AnimateOnView";
 import { useEffect, useState } from "react";
 import Seo from "../../components/Seo";
 import {
+  getGetApiPostsModerationQueryKey,
+  getGetApiPostsQueryKey,
+  getGetApiPostsSlugQueryKey,
   useDeleteApiPostsSlug,
   useGetApiPostsSlug,
 } from "../../api/posts/posts";
@@ -24,6 +27,7 @@ import { usePostApiComplaints } from "../../api/complaints/complaints";
 import { PostStatus, type PostApiComplaintsBodyType } from "../../api/blogAPI.schemas";
 import { useScrollParallax } from "../../hooks/useParallax";
 import { useReadingTime } from "../../hooks/useReadingTime";
+import { useQueryClient } from "@tanstack/react-query";
 
 const ClockIcon = () => (
   <svg
@@ -68,6 +72,7 @@ const FlagIcon = () => (
 const PostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const {
     data: postData,
@@ -93,13 +98,30 @@ const PostPage = () => {
 
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
     mutation: {
-      onSuccess: () => {
-        navigate("/blog");
+      onSuccess: async (_, variables) => {
+        queryClient.removeQueries({
+          queryKey: getGetApiPostsSlugQueryKey(variables.slug),
+        });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: getGetApiPostsQueryKey() }),
+          queryClient.invalidateQueries({
+            queryKey: getGetApiPostsModerationQueryKey(),
+          }),
+        ]);
         toast.success("Пост успішно видалено");
+        navigate("/blog", { replace: true });
       },
       onError: () => toast.error("Помилка при видаленні поста"),
     },
   });
+
+  const handleDeletePost = () => {
+    if (!post?.slug || isDeleting) {
+      return;
+    }
+
+    deletePost({ slug: post.slug });
+  };
 
   const { mutate: submitComplaint, isPending: isSubmittingComplaint } =
     usePostApiComplaints({
@@ -165,8 +187,8 @@ const PostPage = () => {
               <Button
                 variant="soft"
                 size="sm"
-                onClick={() => deletePost({ slug: post?.slug ?? "" })}
-                disabled={isDeleting}
+                onClick={handleDeletePost}
+                disabled={isDeleting || !post?.slug}
                 isLoading={isDeleting}
                 leftIcon={<TrashIcon />}
               >

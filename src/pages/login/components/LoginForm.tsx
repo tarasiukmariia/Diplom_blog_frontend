@@ -9,6 +9,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../../store/auth";
 import { AxiosError } from "axios";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getApiUserMe,
+  getGetApiUserMeQueryKey,
+} from "../../../api/users/users";
+import { clearAuthRedirectFlag } from "../../../api/custom-instance";
 
 interface ErrorResponse {
   errors?: Record<string, string>;
@@ -22,6 +28,16 @@ const schema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof schema>;
+
+const getSafeRedirectPath = () => {
+  const redirectPath = localStorage.getItem("redirectPath");
+
+  if (!redirectPath || redirectPath === "/login" || redirectPath === "/register") {
+    return "/";
+  }
+
+  return redirectPath;
+};
 
 const EyeIcon = ({ open }: { open: boolean }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -52,20 +68,28 @@ const LoginForm = () => {
   });
 
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const setToken = useAuthStore((state) => state.setToken);
 
   const { mutate: login, isPending } = usePostApiAuthLogin({
     mutation: {
-      onSuccess: (data) => {
+      onSuccess: async (data) => {
         if (!data.data.token) {
           toast.error("Токен не отримано");
           return;
         }
-        toast.success("Успішний вхід!");
         setToken(data.data.token);
-        const redirectPath = localStorage.getItem("redirectPath") || "/";
-        navigate(redirectPath);
+        clearAuthRedirectFlag();
+
+        await queryClient.fetchQuery({
+          queryKey: getGetApiUserMeQueryKey(),
+          queryFn: () => getApiUserMe(),
+        });
+
+        const redirectPath = getSafeRedirectPath();
         localStorage.removeItem("redirectPath");
+        toast.success("Успішний вхід!");
+        navigate(redirectPath, { replace: true });
       },
       onError: (error) => {
         const axiosError = error as AxiosError<ErrorResponse>;
