@@ -349,7 +349,6 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
 
-      {/* Hero / profile header */}
       <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-b border-border/20 bg-surface py-12 dark:border-border-dark/25 dark:bg-surface-dark sm:py-16">
         <div className="page-hero-gradient pointer-events-none absolute inset-0 opacity-60" />
         <div aria-hidden className="pointer-events-none absolute -left-14 top-1/3 h-64 w-64 rounded-full bg-primary-light/25 blur-3xl dark:bg-primary/15" style={{ animation: "blob 18s ease-in-out infinite" }} />
@@ -559,7 +558,6 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
           </section>
         )}
 
-        {/* Gallery + Booking sidebar — only for artists */}
         {isArtist && (
           <div className={`mb-12 grid gap-10 ${isOwner ? "" : "lg:grid-cols-[1fr_360px]"}`}>
             <section>
@@ -670,7 +668,6 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
         </div>
         )}
 
-        {/* Recent posts — full width */}
         {posts.length > 0 && (
           <section>
             <AnimateOnView delay={0}>
@@ -704,7 +701,6 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
         )}
       </div>
 
-      {/* Gallery lightbox — image full width on mobile; side arrows only on md+ */}
       <Popup open={popupIndex !== null} onClose={() => setPopupIndex(null)} wide>
         {popupImg && (
           <div className="flex w-full min-w-0 flex-col items-stretch gap-3 pt-2 md:flex-row md:items-center md:justify-center md:gap-2 md:pt-0">
@@ -763,14 +759,12 @@ const ArtistProfilePage = ({ mode = "public" }: ArtistProfilePageProps) => {
         )}
       </Popup>
 
-      {/* Profile edit modal */}
       <Popup open={editOpen} onClose={() => setEditOpen(false)}>
         <div className="w-full max-w-lg rounded-2xl border border-border/25 bg-surface p-6 shadow-xl dark:border-border-dark/35 dark:bg-surface-dark">
           <h2 className="mb-5 font-display text-xl font-semibold text-text dark:text-text-light">
             Редагувати профіль
           </h2>
           <form onSubmit={handleSubmit(onProfileSubmit)} className="flex flex-col gap-4">
-            {/* Avatar */}
             <div>
               <label className="mb-1 block text-sm font-medium text-primary dark:text-primary-light">
                 Аватар

@@ -120,7 +120,6 @@ const HomePage = () => {
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
 
-      {/* Hero */}
       <section
         ref={heroStage.ref}
         className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-b border-border/20 bg-surface dark:border-border-dark/25 dark:bg-surface-dark"
@@ -285,7 +284,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Featured artists */}
       {artists.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -318,7 +316,6 @@ const HomePage = () => {
         </section>
       )}
 
-      {/* Value props */}
       <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 bg-primary-light/25 px-4 py-20 dark:bg-primary/10">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
@@ -359,7 +356,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* About platform section */}
       <section className="mx-auto grid max-w-5xl items-center gap-14 px-4 py-20 md:grid-cols-2 md:gap-16">
         <AnimateOnView delay={0} variant="slide-right">
           <div className="relative">
@@ -402,7 +398,6 @@ const HomePage = () => {
         </AnimateOnView>
       </section>
 
-      {/* Latest posts */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <AnimateOnView delay={0}>
@@ -463,7 +458,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-t border-border/20 bg-surface py-16 dark:border-border-dark/30 dark:bg-surface-dark">
         <div
           className="pointer-events-none absolute inset-0 opacity-60"

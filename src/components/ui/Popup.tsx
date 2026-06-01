@@ -4,7 +4,6 @@ interface PopupProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  /** For image lightboxes — use almost full viewport width */
   wide?: boolean;
 }
 

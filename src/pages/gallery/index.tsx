@@ -143,7 +143,6 @@ const GalleryPage = () => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Artist filter */}
         {artists.length > 0 && (
           <AnimateOnView delay={0}>
             <div className="mb-6 flex flex-wrap gap-2">
