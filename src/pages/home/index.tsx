@@ -491,11 +491,6 @@ const HomePage = () => {
                   Знайти візажиста
                 </Button>
               </Link>
-              <Link to="/gallery">
-                <Button variant="outline" className="rounded-full px-8" size="lg">
-                  Галерея робіт
-                </Button>
-              </Link>
             </div>
           </AnimateOnView>
         </div>
