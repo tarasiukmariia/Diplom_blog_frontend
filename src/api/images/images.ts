@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation } from "@tanstack/react-query";
 import type {
   MutationFunction,
@@ -14,7 +16,9 @@ import type {
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Upload an image
+ */
 export const postApiImagesUpload = (
   postApiImagesUploadBody: PostApiImagesUploadBody,
   signal?: AbortSignal,
@@ -76,7 +80,9 @@ export type PostApiImagesUploadMutationResult = NonNullable<
 export type PostApiImagesUploadMutationBody = PostApiImagesUploadBody;
 export type PostApiImagesUploadMutationError = null | null;
 
-
+/**
+ * @summary Upload an image
+ */
 export const usePostApiImagesUpload = <
   TError = null | null,
   TContext = unknown,

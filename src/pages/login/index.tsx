@@ -9,7 +9,7 @@ const LoginPage = () => {
     <AuthLayout>
       <Seo
         title="Увійти | Блог візажиста Марії"
-        description="Увійдіть у свій акаунт, щоб залишати коментарі та користуватися всіма можливостями блогу."
+        description="Увійдіть у свій акаунт на GlowHub, щоб залишати коментарі, публікувати статті та управляти портфоліо."
         image={unsplash.makeupFlatlay.w400}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

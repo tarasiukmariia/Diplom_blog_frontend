@@ -9,7 +9,7 @@ const RegisterPage = () => {
     <AuthLayout>
       <Seo
         title="Реєстрація | Блог візажиста Марії"
-        description="Створіть акаунт, щоб залишати коментарі та користуватися всіма можливостями блогу."
+        description="Зареєструйтеся на GlowHub — як майстер з власним портфоліо або як клієнт для запису на консультацію."
         image={unsplash.eyeshadowLook.w400}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />

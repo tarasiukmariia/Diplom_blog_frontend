@@ -57,8 +57,7 @@ export const customInstance = async <T = unknown>(
         if (sessionStorage.getItem(SESSION_FLAG)) {
           setGuestMode(true);
         } else {
-          const currentPath =
-            window.location.pathname + window.location.search;
+          const currentPath = window.location.pathname + window.location.search;
           localStorage.setItem("redirectPath", currentPath);
           sessionStorage.setItem(SESSION_FLAG, "1");
           window.location.href = "/login";

@@ -6,11 +6,14 @@ import Seo from "../../components/Seo";
 import {
   useGetApiGallery,
   usePostApiGalleryUpload,
+  useDeleteApiGalleryId,
 } from "../../api/gallery/gallery";
+import { useGetApiArtists } from "../../api/artists/artists";
 import toast from "react-hot-toast";
 import Loader from "../../components/ui/Loader";
 import { useGetApiUserMe } from "../../api/users/users";
 import { useAuthStore } from "../../store/auth";
+import { UserRole } from "../../api/blogAPI.schemas";
 
 const PlusIcon = () => (
   <svg
@@ -43,15 +46,22 @@ const ChevronRightIcon = () => (
 
 const GalleryPage = () => {
   const [popupIndex, setPopupIndex] = useState<number | null>(null);
+  const [selectedAuthor, setSelectedAuthor] = useState<string | undefined>(undefined);
 
   const { guestMode } = useAuthStore();
-  const { data, refetch } = useGetApiGallery();
+  const { data, refetch } = useGetApiGallery(
+    selectedAuthor ? { author: selectedAuthor } : undefined
+  );
   const images = data?.data || [];
+
+  const { data: artistsData } = useGetApiArtists();
+  const artists = artistsData?.data || [];
 
   const { data: userData } = useGetApiUserMe({
     query: { refetchOnWindowFocus: false, enabled: !guestMode },
   });
   const user = userData?.data;
+  const canUpload = user?.role === UserRole.writer;
 
   const { mutate: uploadImage, isPending: isUploading } =
     usePostApiGalleryUpload({
@@ -63,6 +73,16 @@ const GalleryPage = () => {
         onError: () => toast.error("Помилка при завантаженні фото"),
       },
     });
+
+  const { mutate: deleteImage } = useDeleteApiGalleryId({
+    mutation: {
+      onSuccess: () => {
+        toast.success("Фото видалено");
+        refetch();
+      },
+      onError: () => toast.error("Помилка при видаленні"),
+    },
+  });
 
   const handleUploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -94,8 +114,8 @@ const GalleryPage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Галерея робіт | Візажист Марія"
-        description="Галерея робіт візажиста Марії. Приклади макіяжу, натхнення та улюблені образи."
+        title="Галерея робіт | GlowHub"
+        description="Галерея кращих робіт візажистів платформи GlowHub. Приклади макіяжу, натхнення та творчі образи від наших майстрів."
         image={images[0]?.url}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
@@ -106,7 +126,7 @@ const GalleryPage = () => {
         <div className="relative z-[1] mx-auto max-w-3xl px-4 sm:px-6">
           <AnimateOnView delay={0}>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-light/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary dark:border-primary/35 dark:bg-primary/15 dark:text-primary-light">
-              Мої роботи
+              Портфоліо майстрів
             </p>
           </AnimateOnView>
           <AnimateOnView delay={80}>
@@ -116,15 +136,47 @@ const GalleryPage = () => {
           </AnimateOnView>
           <AnimateOnView delay={150}>
             <p className="mx-auto max-w-xl text-lg leading-relaxed text-text-muted dark:text-text-muted-dark">
-              Приклади моїх робіт, натхнення та улюблені образи. Натисніть на
-              фото для перегляду.
+              Кращі роботи візажистів нашої платформи. Натисніть на фото для перегляду або оберіть майстра для фільтрації.
             </p>
           </AnimateOnView>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        {images.length === 0 && !user ? (
+        {/* Artist filter */}
+        {artists.length > 0 && (
+          <AnimateOnView delay={0}>
+            <div className="mb-6 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedAuthor(undefined)}
+                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+                  !selectedAuthor
+                    ? "border-primary bg-primary text-white shadow-sm"
+                    : "border-border/30 bg-surface text-text-muted hover:border-primary/40 hover:text-primary dark:border-border-dark/40 dark:bg-surface-dark dark:text-text-muted-dark dark:hover:text-primary-light"
+                }`}
+              >
+                Всі майстри
+              </button>
+              {artists.map((artist) => (
+                <button
+                  key={artist.id}
+                  type="button"
+                  onClick={() => setSelectedAuthor(artist.id)}
+                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+                    selectedAuthor === artist.id
+                      ? "border-primary bg-primary text-white shadow-sm"
+                      : "border-border/30 bg-surface text-text-muted hover:border-primary/40 hover:text-primary dark:border-border-dark/40 dark:bg-surface-dark dark:text-text-muted-dark dark:hover:text-primary-light"
+                  }`}
+                >
+                  {artist.username}
+                </button>
+              ))}
+            </div>
+          </AnimateOnView>
+        )}
+
+        {images.length === 0 && !canUpload ? (
           <AnimateOnView delay={0}>
             <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border/40 py-20 text-center dark:border-border-dark/50">
               <p className="text-lg text-text-muted dark:text-text-muted-dark">
@@ -134,14 +186,13 @@ const GalleryPage = () => {
           </AnimateOnView>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
-            {images.map((image, idx) => (
+            {images.map((image, idx) => {
+              const isOwner =
+                image.author && typeof image.author === "object" && image.author.id === user?.id;
+              return (
               <AnimateOnView key={image.id} delay={(idx % 4) * 80} variant="scale">
-                <button
-                  type="button"
-                  className="group relative w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border/25 bg-surface shadow-md transition-all duration-500 ease-out hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/55 dark:border-border-dark/35 dark:bg-surface-dark dark:hover:border-primary/50"
-                  onClick={() => setPopupIndex(idx)}
-                  aria-label={`Переглянути фото ${idx + 1}`}
-                  onKeyDown={handleKeyDown}
+                <div
+                  className="group relative w-full overflow-hidden rounded-2xl border border-border/25 bg-surface shadow-md transition-all duration-500 ease-out hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl dark:border-border-dark/35 dark:bg-surface-dark dark:hover:border-primary/50"
                   style={{
                     aspectRatio:
                       idx % 5 === 0
@@ -151,22 +202,53 @@ const GalleryPage = () => {
                           : "1/1",
                   }}
                 >
-                  <img
-                    src={image.url}
-                    alt={`Галерея фото ${idx + 1}`}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="rounded-full border border-white/25 bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                      Переглянути
-                    </span>
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    className="absolute inset-0 cursor-zoom-in"
+                    onClick={() => setPopupIndex(idx)}
+                    aria-label={`Переглянути фото ${idx + 1}`}
+                    onKeyDown={handleKeyDown}
+                  >
+                    <img
+                      src={image.url}
+                      alt={image.caption || `Галерея фото ${idx + 1}`}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="rounded-full border border-white/25 bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
+                        Переглянути
+                      </span>
+                    </div>
+                  </button>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => image.id && deleteImage({ id: image.id })}
+                      className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white opacity-0 transition-all group-hover:opacity-100 hover:bg-red-600/80 focus-visible:opacity-100 focus-visible:outline-none"
+                      aria-label="Видалити фото"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4h6v2" />
+                      </svg>
+                    </button>
+                  )}
+                  {image.author && typeof image.author === "object" && image.author.username && (
+                    <div className="absolute bottom-2 left-2 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                        {image.author.username}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </AnimateOnView>
-            ))}
-            {user?.role === "admin" && (
+              );
+            })}
+            {canUpload && (
               <AnimateOnView delay={(images.length % 4) * 80} variant="scale">
                 <label className="group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/45 text-center text-text-muted transition-all duration-300 ease-out hover:border-primary/70 hover:bg-primary-light/20 hover:text-primary dark:border-border-dark/50 dark:text-text-muted-dark dark:hover:border-primary-light dark:hover:bg-primary/15 dark:hover:text-primary-light" style={{ aspectRatio: "1/1" }}>
                   {isUploading ? (
@@ -193,25 +275,28 @@ const GalleryPage = () => {
         )}
       </div>
 
-      <Popup open={popupIndex !== null} onClose={() => setPopupIndex(null)}>
+      <Popup open={popupIndex !== null} onClose={() => setPopupIndex(null)} wide>
         {popupImg && (
-          <div className="relative flex items-center justify-center gap-2" onKeyDown={handleKeyDown}>
+          <div
+            className="flex w-full min-w-0 flex-col items-stretch gap-3 pt-2 md:flex-row md:items-center md:justify-center md:gap-2 md:pt-0"
+            onKeyDown={handleKeyDown}
+          >
             <button
               type="button"
               onClick={handlePrev}
-              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-all hover:bg-black/70 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-all hover:scale-105 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 md:flex"
               aria-label="Попереднє фото"
             >
               <ChevronLeftIcon />
             </button>
-            <div className="relative max-h-[80vh] max-w-[80vw]">
+            <div className="relative w-full min-w-0 max-w-full flex-1">
               <img
                 src={popupImg}
                 alt="Велике фото з галереї"
-                className="max-h-[80vh] max-w-full rounded-2xl shadow-2xl"
+                className="mx-auto max-h-[min(78dvh,85svh)] w-full object-contain rounded-2xl shadow-2xl md:max-h-[80vh]"
               />
               {popupIndex !== null && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs text-white backdrop-blur-sm">
+                <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs text-white backdrop-blur-sm md:block">
                   {popupIndex + 1} / {images.length}
                 </div>
               )}
@@ -219,11 +304,34 @@ const GalleryPage = () => {
             <button
               type="button"
               onClick={handleNext}
-              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-all hover:bg-black/70 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-all hover:scale-105 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 md:flex"
               aria-label="Наступне фото"
             >
               <ChevronRightIcon />
             </button>
+            {popupIndex !== null && (
+              <div className="flex w-full max-w-sm items-center justify-between gap-3 self-center md:hidden">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition active:scale-95"
+                  aria-label="Попереднє фото"
+                >
+                  <ChevronLeftIcon />
+                </button>
+                <span className="shrink-0 text-sm text-white/90 tabular-nums">
+                  {popupIndex + 1} / {images.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition active:scale-95"
+                  aria-label="Наступне фото"
+                >
+                  <ChevronRightIcon />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </Popup>

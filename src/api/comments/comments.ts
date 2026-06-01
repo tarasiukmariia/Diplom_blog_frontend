@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation } from "@tanstack/react-query";
 import type {
   MutationFunction,
@@ -11,7 +13,9 @@ import type { Comment, CreateCommentRequest } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Create a new comment
+ */
 export const postApiComments = (
   createCommentRequest: CreateCommentRequest,
   signal?: AbortSignal,
@@ -68,7 +72,9 @@ export type PostApiCommentsMutationResult = NonNullable<
 export type PostApiCommentsMutationBody = CreateCommentRequest;
 export type PostApiCommentsMutationError = unknown;
 
-
+/**
+ * @summary Create a new comment
+ */
 export const usePostApiComments = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -89,7 +95,9 @@ export const usePostApiComments = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Delete a comment by ID
+ */
 export const deleteApiCommentsCommentId = (commentId: string) => {
   return customInstance<null>({
     url: `/api/comments/${commentId}`,
@@ -140,7 +148,9 @@ export type DeleteApiCommentsCommentIdMutationResult = NonNullable<
 
 export type DeleteApiCommentsCommentIdMutationError = unknown;
 
-
+/**
+ * @summary Delete a comment by ID
+ */
 export const useDeleteApiCommentsCommentId = <
   TError = unknown,
   TContext = unknown,

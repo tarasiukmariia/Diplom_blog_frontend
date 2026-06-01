@@ -6,11 +6,13 @@ import type { User } from "../../../api/blogAPI.schemas";
 
 interface FilterSortProps {
   search: string;
-  author: string;
+  authorName: string;
+  authorOptions: User[];
   sort: string;
   user?: User;
   onSearchChange: (v: string) => void;
-  onAuthorChange: (v: string) => void;
+  onAuthorNameChange: (v: string) => void;
+  onAuthorSelect: (id: string, name: string) => void;
   onSortChange: (v: string) => void;
   onReset: () => void;
 }
@@ -80,16 +82,30 @@ const UserIcon = () => (
 
 const FilterSort: React.FC<FilterSortProps> = ({
   search,
-  author,
+  authorName,
+  authorOptions,
   sort,
   user,
   onSearchChange,
-  onAuthorChange,
+  onAuthorNameChange,
+  onAuthorSelect,
   onSortChange,
   onReset,
 }) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const hasActiveFilters = search || author || sort !== "date-desc";
+  const hasActiveFilters = search || authorName || sort !== "date-desc";
+  const authorListId = "blog-author-options";
+
+  const handleAuthorChange = (value: string) => {
+    onAuthorNameChange(value);
+
+    const selectedAuthor = authorOptions.find(
+      (author) => author.username?.toLowerCase() === value.trim().toLowerCase(),
+    );
+    if (selectedAuthor?.id && selectedAuthor.username) {
+      onAuthorSelect(selectedAuthor.id, selectedAuthor.username);
+    }
+  };
 
   return (
     <div className="mb-10 overflow-hidden rounded-2xl border border-border/35 bg-surface/90 shadow-sm backdrop-blur-sm dark:border-border-dark/40 dark:bg-surface-dark/70">
@@ -128,10 +144,16 @@ const FilterSort: React.FC<FilterSortProps> = ({
             <div className="w-full sm:w-auto sm:flex-1 md:max-w-[200px]">
               <TextField
                 label="Автор"
-                value={author}
-                onChange={(e) => onAuthorChange(e.target.value)}
-                placeholder="Ім'я або email..."
+                value={authorName}
+                onChange={(e) => handleAuthorChange(e.target.value)}
+                placeholder="Ім'я автора..."
+                list={authorListId}
               />
+              <datalist id={authorListId}>
+                {authorOptions.map((author) => (
+                  <option key={author.id} value={author.username || ""} />
+                ))}
+              </datalist>
             </div>
             <div className="w-full sm:w-auto sm:flex-1 md:max-w-[200px]">
               <Select
@@ -155,11 +177,11 @@ const FilterSort: React.FC<FilterSortProps> = ({
                 >
                   Скинути
                 </Button>
-                {user && (user.role === "writer" || user.role === "admin") && (
+                {user?.role === "writer" && (
                   <Button
                     type="button"
                     variant="soft"
-                    onClick={() => onAuthorChange(user.email || "")}
+                    onClick={() => onAuthorSelect(user.id || "", user.username || "")}
                     leftIcon={<UserIcon />}
                     className="h-11.5"
                   >
@@ -178,7 +200,7 @@ const FilterSort: React.FC<FilterSortProps> = ({
             Активні фільтри:{" "}
             {[
               search && `назва «${search}»`,
-              author && `автор «${author}»`,
+              authorName && `автор «${authorName}»`,
               sort !== "date-desc" && sortOptions.find((o) => o.value === sort)?.label,
             ]
               .filter(Boolean)

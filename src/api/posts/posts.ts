@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   DataTag,
@@ -18,14 +20,19 @@ import type {
 import type {
   CreatePostRequest,
   GetApiPosts200,
+  GetApiPostsModeration200,
+  GetApiPostsModerationParams,
   GetApiPostsParams,
+  PatchApiPostsSlugStatusBody,
   Post,
   UpdatePostRequest,
 } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Create a new post
+ */
 export const postApiPosts = (
   createPostRequest: CreatePostRequest,
   signal?: AbortSignal,
@@ -89,7 +96,9 @@ export type PostApiPostsMutationResult = NonNullable<
 export type PostApiPostsMutationBody = CreatePostRequest;
 export type PostApiPostsMutationError = unknown;
 
-
+/**
+ * @summary Create a new post
+ */
 export const usePostApiPosts = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -110,7 +119,9 @@ export const usePostApiPosts = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Get all posts
+ */
 export const getApiPosts = (
   params?: GetApiPostsParams,
   signal?: AbortSignal,
@@ -216,7 +227,9 @@ export function useGetApiPosts<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get all posts
+ */
 
 export function useGetApiPosts<
   TData = Awaited<ReturnType<typeof getApiPosts>>,
@@ -244,7 +257,170 @@ export function useGetApiPosts<
   return query;
 }
 
+/**
+ * @summary Get posts for moderation
+ */
+export const getApiPostsModeration = (
+  params?: GetApiPostsModerationParams,
+  signal?: AbortSignal,
+) => {
+  return customInstance<GetApiPostsModeration200>({
+    url: `/api/posts/moderation`,
+    method: "GET",
+    params,
+    signal,
+  });
+};
 
+export const getGetApiPostsModerationQueryKey = (
+  params?: GetApiPostsModerationParams,
+) => {
+  return [`/api/posts/moderation`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetApiPostsModerationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiPostsModeration>>,
+  TError = unknown,
+>(
+  params?: GetApiPostsModerationParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsModeration>>,
+        TError,
+        TData
+      >
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetApiPostsModerationQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getApiPostsModeration>>
+  > = ({ signal }) => getApiPostsModeration(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiPostsModeration>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetApiPostsModerationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiPostsModeration>>
+>;
+export type GetApiPostsModerationQueryError = unknown;
+
+export function useGetApiPostsModeration<
+  TData = Awaited<ReturnType<typeof getApiPostsModeration>>,
+  TError = unknown,
+>(
+  params: undefined | GetApiPostsModerationParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsModeration>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPostsModeration>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPostsModeration>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetApiPostsModeration<
+  TData = Awaited<ReturnType<typeof getApiPostsModeration>>,
+  TError = unknown,
+>(
+  params?: GetApiPostsModerationParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsModeration>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPostsModeration>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPostsModeration>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetApiPostsModeration<
+  TData = Awaited<ReturnType<typeof getApiPostsModeration>>,
+  TError = unknown,
+>(
+  params?: GetApiPostsModerationParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsModeration>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Get posts for moderation
+ */
+
+export function useGetApiPostsModeration<
+  TData = Awaited<ReturnType<typeof getApiPostsModeration>>,
+  TError = unknown,
+>(
+  params?: GetApiPostsModerationParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getApiPostsModeration>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetApiPostsModerationQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Get a post by slug
+ */
 export const getApiPostsSlug = (slug: string, signal?: AbortSignal) => {
   return customInstance<Post>({
     url: `/api/posts/${slug}`,
@@ -367,7 +543,9 @@ export function useGetApiPostsSlug<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get a post by slug
+ */
 
 export function useGetApiPostsSlug<
   TData = Awaited<ReturnType<typeof getApiPostsSlug>>,
@@ -399,7 +577,9 @@ export function useGetApiPostsSlug<
   return query;
 }
 
-
+/**
+ * @summary Update a post by slug
+ */
 export const putApiPostsSlug = (
   slug: string,
   updatePostRequest: UpdatePostRequest,
@@ -469,7 +649,9 @@ export type PutApiPostsSlugMutationResult = NonNullable<
 export type PutApiPostsSlugMutationBody = UpdatePostRequest;
 export type PutApiPostsSlugMutationError = unknown;
 
-
+/**
+ * @summary Update a post by slug
+ */
 export const usePutApiPostsSlug = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -490,7 +672,9 @@ export const usePutApiPostsSlug = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Delete a post by slug
+ */
 export const deleteApiPostsSlug = (slug: string) => {
   return customInstance<null>({ url: `/api/posts/${slug}`, method: "DELETE" });
 };
@@ -538,7 +722,9 @@ export type DeleteApiPostsSlugMutationResult = NonNullable<
 
 export type DeleteApiPostsSlugMutationError = unknown;
 
-
+/**
+ * @summary Delete a post by slug
+ */
 export const useDeleteApiPostsSlug = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -559,7 +745,93 @@ export const useDeleteApiPostsSlug = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
+/**
+ * @summary Update post moderation status
+ */
+export const patchApiPostsSlugStatus = (
+  slug: string,
+  patchApiPostsSlugStatusBody: PatchApiPostsSlugStatusBody,
+) => {
+  return customInstance<Post>({
+    url: `/api/posts/${slug}/status`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: patchApiPostsSlugStatusBody,
+  });
+};
 
+export const getPatchApiPostsSlugStatusMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof patchApiPostsSlugStatus>>,
+    TError,
+    { slug: string; data: PatchApiPostsSlugStatusBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof patchApiPostsSlugStatus>>,
+  TError,
+  { slug: string; data: PatchApiPostsSlugStatusBody },
+  TContext
+> => {
+  const mutationKey = ["patchApiPostsSlugStatus"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof patchApiPostsSlugStatus>>,
+    { slug: string; data: PatchApiPostsSlugStatusBody }
+  > = (props) => {
+    const { slug, data } = props ?? {};
+
+    return patchApiPostsSlugStatus(slug, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PatchApiPostsSlugStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof patchApiPostsSlugStatus>>
+>;
+export type PatchApiPostsSlugStatusMutationBody = PatchApiPostsSlugStatusBody;
+export type PatchApiPostsSlugStatusMutationError = unknown;
+
+/**
+ * @summary Update post moderation status
+ */
+export const usePatchApiPostsSlugStatus = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof patchApiPostsSlugStatus>>,
+      TError,
+      { slug: string; data: PatchApiPostsSlugStatusBody },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof patchApiPostsSlugStatus>>,
+  TError,
+  { slug: string; data: PatchApiPostsSlugStatusBody },
+  TContext
+> => {
+  const mutationOptions = getPatchApiPostsSlugStatusMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+/**
+ * @summary Get related posts
+ */
 export const getApiPostsIdRelated = (id: string, signal?: AbortSignal) => {
   return customInstance<Post[]>({
     url: `/api/posts/${id}/related`,
@@ -683,7 +955,9 @@ export function useGetApiPostsIdRelated<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get related posts
+ */
 
 export function useGetApiPostsIdRelated<
   TData = Awaited<ReturnType<typeof getApiPostsIdRelated>>,

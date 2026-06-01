@@ -7,6 +7,10 @@ import { useEffect, useState } from "react";
 import urlToFile from "../../utils/urlToFile";
 import { compareFiles } from "../../utils/compareFiles";
 import withAuth from "../../hocs/withAuth";
+import axios from "axios";
+import { PostStatus } from "../../api/blogAPI.schemas";
+
+const pendingReviewMessage = "Останні зміни вже очікують на перевірку";
 
 const EditPost = () => {
   const navigate = useNavigate();
@@ -20,9 +24,14 @@ const EditPost = () => {
     mutation: {
       onSuccess: () => {
         navigate(`/post/${slug}`);
-        toast.success("Пост успішно оновлено");
+        toast.success("Зміни відправлено на модерацію");
       },
-      onError: () => {
+      onError: (error) => {
+        if (axios.isAxiosError(error) && error.response?.status === 409) {
+          toast.error(pendingReviewMessage);
+          return;
+        }
+
         toast.error("Помилка при оновленні поста");
       },
     },
@@ -35,6 +44,10 @@ const EditPost = () => {
 
   const onSubmit = async (data: PostFormValues) => {
     if (!slug) return;
+    if (post?.status === PostStatus.pending) {
+      toast.error(pendingReviewMessage);
+      return;
+    }
 
     const requestBody: Partial<PostFormValues> = {
       content: data.content,
@@ -99,6 +112,6 @@ const EditPost = () => {
   );
 };
 
-const AuthenticatedEditPost = withAuth(EditPost, ["admin", "writer"]);
+const AuthenticatedEditPost = withAuth(EditPost, ["writer"]);
 
 export default AuthenticatedEditPost;

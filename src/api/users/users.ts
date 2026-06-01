@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   DataTag,
@@ -19,7 +21,9 @@ import type { User } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Get current user details
+ */
 export const getApiUserMe = (signal?: AbortSignal) => {
   return customInstance<User>({ url: `/api/user/me`, method: "GET", signal });
 };
@@ -111,7 +115,9 @@ export function useGetApiUserMe<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get current user details
+ */
 
 export function useGetApiUserMe<
   TData = Awaited<ReturnType<typeof getApiUserMe>>,
@@ -138,7 +144,9 @@ export function useGetApiUserMe<
   return query;
 }
 
-
+/**
+ * @summary Get user by ID
+ */
 export const getApiUserId = (id: string, signal?: AbortSignal) => {
   return customInstance<User>({
     url: `/api/user/${id}`,
@@ -245,7 +253,9 @@ export function useGetApiUserId<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get user by ID
+ */
 
 export function useGetApiUserId<
   TData = Awaited<ReturnType<typeof getApiUserId>>,
@@ -273,7 +283,9 @@ export function useGetApiUserId<
   return query;
 }
 
-
+/**
+ * @summary Update user by ID
+ */
 export const putApiUserId = (id: string, user: User) => {
   return customInstance<null>({
     url: `/api/user/${id}`,
@@ -326,7 +338,9 @@ export type PutApiUserIdMutationResult = NonNullable<
 export type PutApiUserIdMutationBody = User;
 export type PutApiUserIdMutationError = unknown;
 
-
+/**
+ * @summary Update user by ID
+ */
 export const usePutApiUserId = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -347,7 +361,9 @@ export const usePutApiUserId = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Delete user by ID
+ */
 export const deleteApiUserId = (id: string) => {
   return customInstance<null>({ url: `/api/user/${id}`, method: "DELETE" });
 };
@@ -395,7 +411,9 @@ export type DeleteApiUserIdMutationResult = NonNullable<
 
 export type DeleteApiUserIdMutationError = unknown;
 
-
+/**
+ * @summary Delete user by ID
+ */
 export const useDeleteApiUserId = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

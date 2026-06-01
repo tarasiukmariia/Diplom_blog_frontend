@@ -68,7 +68,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
           </Button>
         </div>
         <div className="mt-8 w-full text-center text-xs text-text-muted dark:text-text-muted-dark">
-          &copy; {new Date().getFullYear()} MyBlog. Краса, яка надихає.
+          &copy; {new Date().getFullYear()} GlowHub. Краса, яка надихає.
         </div>
       </div>
     </div>

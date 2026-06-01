@@ -7,32 +7,32 @@ import { unsplash } from "../../constants/unsplashPlaceholders";
 import { useScrollParallax, useMouseParallax } from "../../hooks/useParallax";
 
 const stats = [
-  { value: "8+", label: "Років досвіду" },
-  { value: "500+", label: "Клієнтів" },
-  { value: "150+", label: "Гідів та туторіалів" },
-  { value: "40+", label: "Тренд-репортів" },
+  { value: "50+", label: "Майстрів" },
+  { value: "1000+", label: "Клієнтів" },
+  { value: "200+", label: "Статей та гідів" },
+  { value: "5+", label: "Спеціалізацій" },
 ];
 
 const timeline = [
   {
-    year: "2016",
-    title: "Перші кроки",
-    body: "Закінчила курси візажу та почала практику в Києві. Перші клієнти, перші образи, перша закоханість у цю справу.",
-  },
-  {
-    year: "2018",
-    title: "Робота з фотографами",
-    body: "Стала постійним візажистом для кількох фотостудій. Освоїла лукбуки, рекламні зйомки та редакційний макіяж.",
-  },
-  {
-    year: "2020",
-    title: "Онлайн-навчання",
-    body: "Запустила власні онлайн-курси та відкрила цей блог — щоб ділитися знаннями з тисячами жінок.",
+    year: "2022",
+    title: "Заснування платформи",
+    body: "GlowHub розпочав роботу як простий блог про макіяж, де майстри могли ділитися знаннями та натхненням.",
   },
   {
     year: "2023",
-    title: "Міжнародна співпраця",
-    body: "Брала участь у показах Moda Fashion Week і почала співпрацю з брендами косметики як амбасадор.",
+    title: "Спільнота майстрів",
+    body: "До платформи приєдналися перші десятки візажистів. Кожен отримав власну сторінку та можливість публікувати авторський контент.",
+  },
+  {
+    year: "2024",
+    title: "Система записів",
+    body: "Запустили функцію запису на консультацію — тепер клієнти можуть напряму звертатися до обраного майстра.",
+  },
+  {
+    year: "2025",
+    title: "Розширення можливостей",
+    body: "Додали портфоліо-галерею для кожного майстра, покращену систему пошуку та більше інструментів для роботи з клієнтами.",
   },
 ];
 
@@ -40,12 +40,14 @@ const values = [
   {
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 2a7 7 0 0 0-7 7c0 3 2 6 7 13 5-7 7-10 7-13a7 7 0 0 0-7-7Z" />
-        <circle cx="12" cy="9" r="2.5" />
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
     ),
-    title: "Природна краса",
-    body: "Підкреслити унікальність кожної людини — а не сховати її.",
+    title: "Спільнота",
+    body: "Ми об'єднуємо талановитих майстрів і клієнтів, які цінують красу та якість.",
   },
   {
     icon: (
@@ -54,17 +56,17 @@ const values = [
       </svg>
     ),
     title: "Освіта",
-    body: "Ділитися знаннями — мій спосіб розвинути культуру краси.",
+    body: "Авторські статті та гіди від практикуючих майстрів — ділимося знаннями відкрито.",
   },
   {
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44l-1.5-8.5A2.5 2.5 0 0 1 8 8" />
-        <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44l1.5-8.5A2.5 2.5 0 0 0 16 8" />
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
       </svg>
     ),
-    title: "Чесність",
-    body: "Тільки правдиві огляди без реклами за будь-яку ціну.",
+    title: "Довіра",
+    body: "Кожен майстер на платформі — перевірений професіонал з реальним портфоліо.",
   },
 ];
 
@@ -75,8 +77,8 @@ const AboutMePage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Про мене | Візажист Марія"
-        description="Дізнайтеся більше про Марію — професійного візажиста з 8-річним досвідом, її історію, цінності та підхід до краси."
+        title="Про платформу | GlowHub"
+        description="GlowHub — платформа, що об'єднує талановитих візажистів та клієнтів. Дізнайтеся більше про нашу місію та цінності."
         image={unsplash.makeupPalette.w600}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
@@ -89,36 +91,29 @@ const AboutMePage = () => {
           <div>
             <AnimateOnView delay={0}>
               <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-light/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary dark:border-primary/35 dark:bg-primary/15 dark:text-primary-light">
-                Мій шлях
+                Наша місія
               </p>
             </AnimateOnView>
             <AnimateOnView delay={80}>
               <h1 className="mb-5 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-                <span className="gradient-text">Про мене</span>
+                <span className="gradient-text">Про GlowHub</span>
               </h1>
             </AnimateOnView>
             <AnimateOnView delay={140}>
               <p className="mb-8 max-w-xl text-lg leading-relaxed text-text-muted dark:text-text-muted-dark sm:text-xl">
-                Привіт! Я Марія, професійний візажист з 8-річним досвідом. Я
-                обожнюю створювати красу та ділитися своїми знаннями з іншими.
-                Моя мета — допомогти кожній жінці відчути себе впевненою,
-                стильною та щасливою.
+                Ми створили платформу, де кожен талановитий візажист може знайти свого клієнта, а кожен клієнт — свого ідеального майстра. Красота — це спільна справа.
               </p>
             </AnimateOnView>
             <AnimateOnView delay={200}>
               <div className="flex flex-wrap gap-3">
-                <Link to="/blog">
-                  <Button className="rounded-full px-6">Читати блог</Button>
+                <Link to="/artists">
+                  <Button className="rounded-full px-6">Знайти майстра</Button>
                 </Link>
-                <a
-                  href="https://www.instagram.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <Link to="/blog">
                   <Button variant="outline" className="rounded-full px-6">
-                    Instagram
+                    Читати блог
                   </Button>
-                </a>
+                </Link>
               </div>
             </AnimateOnView>
           </div>
@@ -146,7 +141,7 @@ const AboutMePage = () => {
               >
                 <img
                   src={unsplash.spaBeauty.w600}
-                  alt="Марія — візажист"
+                  alt="GlowHub — платформа для майстрів"
                   className="aspect-[4/5] w-full object-cover"
                   style={{
                     transform: `translateY(${coverParallax.offset * 0.25}px) scale(1.08)`,
@@ -167,10 +162,10 @@ const AboutMePage = () => {
                   <span className="text-2xl">✨</span>
                   <div>
                     <p className="text-xs font-semibold text-primary dark:text-primary-light">
-                      8+ років
+                      50+ майстрів
                     </p>
                     <p className="text-[11px] text-text-muted dark:text-text-muted-dark">
-                      у сфері краси
+                      на платформі
                     </p>
                   </div>
                 </div>
@@ -203,10 +198,10 @@ const AboutMePage = () => {
             <AnimateOnView delay={0}>
               <div className="mb-10">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
-                  Мій шлях
+                  Наш шлях
                 </p>
                 <h2 className="font-display text-3xl font-semibold tracking-tight text-primary dark:text-primary-light sm:text-4xl">
-                  Моя історія
+                  Як все починалося
                 </h2>
               </div>
             </AnimateOnView>
@@ -243,10 +238,10 @@ const AboutMePage = () => {
             <AnimateOnView delay={80}>
               <div className="mb-10">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
-                  Що мене надихає
+                  Що нас надихає
                 </p>
                 <h2 className="font-display text-3xl font-semibold tracking-tight text-primary dark:text-primary-light sm:text-4xl">
-                  Мої цінності
+                  Наші цінності
                 </h2>
               </div>
             </AnimateOnView>
@@ -273,15 +268,14 @@ const AboutMePage = () => {
             <AnimateOnView delay={400}>
               <div className="mt-8 overflow-hidden rounded-2xl border border-border/25 bg-secondary/40 p-6 dark:border-border-dark/35 dark:bg-primary/5">
                 <p className="font-display text-lg font-medium italic leading-relaxed text-text dark:text-text-light">
-                  «Я вірю, що макіяж — це не просто зовнішність, а спосіб
-                  самовираження та любові до себе.»
+                  «Ми віримо, що кожен заслуговує знайти свого майстра, а кожен майстер — своїх клієнтів. GlowHub — місце, де це стає можливим.»
                 </p>
                 <div className="mt-4 flex items-center gap-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-sm font-semibold text-white">
-                    М
+                    G
                   </span>
                   <span className="text-sm font-medium text-primary dark:text-primary-light">
-                    Марія
+                    Команда GlowHub
                   </span>
                 </div>
               </div>
@@ -302,25 +296,24 @@ const AboutMePage = () => {
         <div className="relative mx-auto max-w-2xl">
           <AnimateOnView delay={0}>
             <h2 className="mb-4 font-display text-3xl font-semibold tracking-tight text-primary dark:text-primary-light sm:text-4xl">
-              Готові почати?
+              Приєднуйтесь до нас
             </h2>
           </AnimateOnView>
           <AnimateOnView delay={100}>
             <p className="mb-8 text-lg text-text-muted dark:text-text-muted-dark">
-              Відкрийте для себе світ краси разом зі мною — у кожній статті є
-              щось особливе.
+              Ви майстер? Зареєструйтеся та створіть власне портфоліо. Шукаєте майстра? Знайдіть його прямо зараз.
             </p>
           </AnimateOnView>
           <AnimateOnView delay={180}>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link to="/blog">
+              <Link to="/artists">
                 <Button className="rounded-full px-8" size="lg">
-                  Читати блог
+                  Знайти візажиста
                 </Button>
               </Link>
-              <Link to="/gallery">
+              <Link to="/register">
                 <Button variant="outline" className="rounded-full px-8" size="lg">
-                  Галерея робіт
+                  Стати майстром
                 </Button>
               </Link>
             </div>

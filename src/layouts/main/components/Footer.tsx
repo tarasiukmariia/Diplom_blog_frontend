@@ -44,15 +44,14 @@ const Footer = () => (
             aria-hidden
             className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-base font-semibold text-white shadow-[0_6px_20px_-10px_rgba(164,143,122,0.8)]"
           >
-            M
+            G
           </span>
           <p className="gradient-text font-display text-xl font-semibold tracking-tight">
-            MyBlog
+            GlowHub
           </p>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-text-muted dark:text-text-muted-dark">
-          Натхнення, поради та тренди макіяжу від професіоналки Марії. Краса,
-          яка робить вас впевненою.
+          Платформа для візажистів та їхніх клієнтів. Знайдіть свого майстра, переглядайте портфоліо та читайте авторські гіди з краси.
         </p>
       </div>
       <div>
@@ -62,9 +61,9 @@ const Footer = () => (
         <ul className="space-y-2 text-sm">
           {[
             { label: "Головна", to: "/" },
+            { label: "Візажисти", to: "/artists" },
             { label: "Блог", to: "/blog" },
-            { label: "Про мене", to: "/about" },
-            { label: "Галерея", to: "/gallery" },
+            { label: "Про платформу", to: "/about" },
           ].map((link) => (
             <li key={link.to}>
               <Link
@@ -79,7 +78,7 @@ const Footer = () => (
       </div>
       <div>
         <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-primary-light">
-          Зв'яжіться зі мною
+          Контакти
         </h4>
         <ul className="space-y-3 text-sm">
           <li>
@@ -95,18 +94,18 @@ const Footer = () => (
           </li>
           <li>
             <a
-              href="mailto:hello@myblog.example"
+              href="mailto:hello@glowhub.example"
               className="inline-flex items-center gap-2 text-text-muted transition-colors hover:text-primary dark:text-text-muted-dark dark:hover:text-primary-light"
             >
               <MailIcon />
-              <span>hello@myblog.example</span>
+              <span>hello@glowhub.example</span>
             </a>
           </li>
         </ul>
       </div>
     </div>
     <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-border/30 px-4 pt-6 text-xs text-text-muted dark:border-border-dark/35 dark:text-text-muted-dark sm:flex-row sm:px-6 lg:px-8">
-      <p>© {new Date().getFullYear()} MyBlog. Усі права захищено.</p>
+      <p>© {new Date().getFullYear()} GlowHub. Усі права захищено.</p>
       <p className="opacity-80">Створено з любов'ю до краси.</p>
     </div>
   </footer>

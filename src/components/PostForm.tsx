@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -95,7 +95,22 @@ const PostForm = ({
     query: { refetchOnWindowFocus: false, enabled: !guestMode },
   });
   const user = userData?.data;
-  const watchedValues = watch();
+
+  const watchedTitle = watch("title");
+  const watchedExcerpt = watch("excerpt");
+  const watchedImage = watch("image");
+  const watchedContent = watch("content");
+
+  const imagePreviewUrl = useMemo(
+    () => (watchedImage ? URL.createObjectURL(watchedImage as Blob) : ""),
+    [watchedImage]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, [imagePreviewUrl]);
 
   useEffect(() => {
     if (fieldsToShow.includes("title")) {
@@ -114,7 +129,7 @@ const PostForm = ({
   }, [watch, setValue, fieldsToShow]);
 
   useEffect(() => {
-    if (defaultValues && !watchedValues.title) {
+    if (defaultValues && !watchedTitle) {
       Object.entries(defaultValues).forEach(([key, value]) => {
         if (key === "image" && value instanceof File) {
           fileInputRef.current!.files = (() => {
@@ -131,13 +146,13 @@ const PostForm = ({
         }
       });
     }
-  }, [defaultValues, fieldsToShow, setValue, watch, watchedValues.title]);
+  }, [defaultValues, fieldsToShow, setValue, watchedTitle]);
 
   const handlePaste = async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const items = event.clipboardData.items;
     const textarea = event.target as HTMLTextAreaElement;
     const cursorPos = textarea.selectionStart;
-    let content = (watch("content") || "") as string;
+    let content = (watchedContent || "") as string;
     const before = content.slice(0, cursorPos);
     const after = content.slice(cursorPos);
 
@@ -248,7 +263,7 @@ const PostForm = ({
                 <AnimateOnView delay={0} variant="slide-down">
                   <div className="prose prose-base max-w-none rounded-2xl border border-border/35 bg-surface p-5 text-text leading-relaxed dark:border-border-dark/40 dark:bg-surface-dark dark:text-text-light prose-headings:font-display prose-headings:font-semibold prose-headings:text-primary dark:prose-headings:text-primary-light prose-pre:bg-[#181818] prose-pre:text-text-light prose-blockquote:border-l-primary prose-blockquote:text-text-muted dark:prose-blockquote:border-l-primary sm:p-6">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {((watchedValues.content || "Без контенту") as string).replace(/\n/g, "\n\n")}
+                      {((watchedContent || "Без контенту") as string).replace(/\n/g, "\n\n")}
                     </ReactMarkdown>
                   </div>
                 </AnimateOnView>
@@ -281,16 +296,13 @@ const PostForm = ({
               </p>
               <AnimateOnView delay={120} variant="scale">
                 <PostCard
-                  excerpt={((watchedValues.excerpt || "Опис відсутній") as string)}
-                  title={((watchedValues.title || "Без назви") as string)}
+                  excerpt={(watchedExcerpt as string) || "Опис відсутній"}
+                  title={(watchedTitle as string) || "Без назви"}
                   author={user?.username || "Ви"}
-                  imageUrl={
-                    watchedValues.image
-                      ? URL.createObjectURL(watchedValues.image as Blob)
-                      : ""
-                  }
+                  imageUrl={imagePreviewUrl}
                   date={new Date().toLocaleDateString("uk-UA")}
                   href=""
+                  isPreview
                 />
               </AnimateOnView>
             </div>

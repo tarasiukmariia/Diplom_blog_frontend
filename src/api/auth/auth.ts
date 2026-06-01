@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation } from "@tanstack/react-query";
 import type {
   MutationFunction,
@@ -17,7 +19,9 @@ import type {
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Register a new user
+ */
 export const postApiAuthRegister = (
   registerRequest: RegisterRequest,
   signal?: AbortSignal,
@@ -74,7 +78,9 @@ export type PostApiAuthRegisterMutationResult = NonNullable<
 export type PostApiAuthRegisterMutationBody = RegisterRequest;
 export type PostApiAuthRegisterMutationError = unknown;
 
-
+/**
+ * @summary Register a new user
+ */
 export const usePostApiAuthRegister = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -95,7 +101,9 @@ export const usePostApiAuthRegister = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Login a user
+ */
 export const postApiAuthLogin = (
   loginRequest: LoginRequest,
   signal?: AbortSignal,
@@ -152,7 +160,9 @@ export type PostApiAuthLoginMutationResult = NonNullable<
 export type PostApiAuthLoginMutationBody = LoginRequest;
 export type PostApiAuthLoginMutationError = unknown;
 
-
+/**
+ * @summary Login a user
+ */
 export const usePostApiAuthLogin = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -173,7 +183,9 @@ export const usePostApiAuthLogin = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Refresh access and refresh tokens
+ */
 export const postApiAuthRefresh = (signal?: AbortSignal) => {
   return customInstance<PostApiAuthRefresh200>({
     url: `/api/auth/refresh`,
@@ -223,7 +235,9 @@ export type PostApiAuthRefreshMutationResult = NonNullable<
 
 export type PostApiAuthRefreshMutationError = unknown;
 
-
+/**
+ * @summary Refresh access and refresh tokens
+ */
 export const usePostApiAuthRefresh = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -244,7 +258,9 @@ export const usePostApiAuthRefresh = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Logout user and clear refresh token
+ */
 export const postApiAuthLogout = (signal?: AbortSignal) => {
   return customInstance<null>({
     url: `/api/auth/logout`,
@@ -294,7 +310,9 @@ export type PostApiAuthLogoutMutationResult = NonNullable<
 
 export type PostApiAuthLogoutMutationError = unknown;
 
-
+/**
+ * @summary Logout user and clear refresh token
+ */
 export const usePostApiAuthLogout = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

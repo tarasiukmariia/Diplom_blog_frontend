@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   DataTag,
@@ -25,7 +27,9 @@ import type {
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Create a new complaint
+ */
 export const postApiComplaints = (
   postApiComplaintsBody: PostApiComplaintsBody,
   signal?: AbortSignal,
@@ -82,7 +86,9 @@ export type PostApiComplaintsMutationResult = NonNullable<
 export type PostApiComplaintsMutationBody = PostApiComplaintsBody;
 export type PostApiComplaintsMutationError = unknown;
 
-
+/**
+ * @summary Create a new complaint
+ */
 export const usePostApiComplaints = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -103,7 +109,9 @@ export const usePostApiComplaints = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Get all complaints
+ */
 export const getApiComplaints = (
   params?: GetApiComplaintsParams,
   signal?: AbortSignal,
@@ -228,7 +236,9 @@ export function useGetApiComplaints<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get all complaints
+ */
 
 export function useGetApiComplaints<
   TData = Awaited<ReturnType<typeof getApiComplaints>>,
@@ -260,7 +270,9 @@ export function useGetApiComplaints<
   return query;
 }
 
-
+/**
+ * @summary Update the status of a complaint
+ */
 export const patchApiComplaintsId = (
   id: string,
   patchApiComplaintsIdBody: PatchApiComplaintsIdBody,
@@ -316,7 +328,9 @@ export type PatchApiComplaintsIdMutationResult = NonNullable<
 export type PatchApiComplaintsIdMutationBody = PatchApiComplaintsIdBody;
 export type PatchApiComplaintsIdMutationError = unknown;
 
-
+/**
+ * @summary Update the status of a complaint
+ */
 export const usePatchApiComplaintsId = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -337,7 +351,9 @@ export const usePatchApiComplaintsId = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
+/**
+ * @summary Delete a complaint
+ */
 export const deleteApiComplaintsId = (id: string) => {
   return customInstance<null>({
     url: `/api/complaints/${id}`,
@@ -388,7 +404,9 @@ export type DeleteApiComplaintsIdMutationResult = NonNullable<
 
 export type DeleteApiComplaintsIdMutationError = unknown;
 
-
+/**
+ * @summary Delete a complaint
+ */
 export const useDeleteApiComplaintsId = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

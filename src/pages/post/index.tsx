@@ -11,7 +11,7 @@ import {
   useDeleteApiPostsSlug,
   useGetApiPostsSlug,
 } from "../../api/posts/posts";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Loader from "../../components/ui/Loader";
 import { RelatedPostsSection } from "./components/RelatedPostsSection";
 import { useAuthStore } from "../../store/auth";
@@ -21,7 +21,7 @@ import toast from "react-hot-toast";
 import ComplaintForm from "./components/ComplaintForm";
 import Popup from "../../components/ui/Popup";
 import { usePostApiComplaints } from "../../api/complaints/complaints";
-import type { PostApiComplaintsBodyType } from "../../api/blogAPI.schemas";
+import { PostStatus, type PostApiComplaintsBodyType } from "../../api/blogAPI.schemas";
 import { useScrollParallax } from "../../hooks/useParallax";
 import { useReadingTime } from "../../hooks/useReadingTime";
 
@@ -84,8 +84,11 @@ const PostPage = () => {
   });
   const user = userData?.data;
 
-  const userCanModifyPost =
+  const userCanDeletePost =
     user && (user.role === "admin" || user.id === post?.author?.id);
+  const userCanEditPost =
+    user?.role === "writer" && user.id === post?.author?.id;
+  const postEditPendingReview = post?.status === PostStatus.pending;
   const complaintsEnabled = !!user && !!post;
 
   const { mutate: deletePost, isPending: isDeleting } = useDeleteApiPostsSlug({
@@ -158,7 +161,7 @@ const PostPage = () => {
             ]}
           />
           <div className="flex flex-wrap items-center gap-2">
-            {userCanModifyPost && (
+            {userCanDeletePost && (
               <Button
                 variant="soft"
                 size="sm"
@@ -170,7 +173,7 @@ const PostPage = () => {
                 Видалити
               </Button>
             )}
-            {userCanModifyPost && post?.slug && (
+            {userCanEditPost && post?.slug && !postEditPendingReview && (
               <Button
                 variant="soft"
                 size="sm"
@@ -179,6 +182,11 @@ const PostPage = () => {
               >
                 Редагувати
               </Button>
+            )}
+            {userCanEditPost && postEditPendingReview && (
+              <span className="rounded-full border border-border/30 bg-surface px-3 py-1.5 text-xs font-medium text-text-muted dark:border-border-dark/40 dark:bg-surface-dark dark:text-text-muted-dark">
+                Останні зміни очікують на перевірку
+              </span>
             )}
             {complaintsEnabled && (
               <Button
@@ -223,12 +231,24 @@ const PostPage = () => {
                       {post.title}
                     </h1>
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/80">
-                      <span className="flex items-center gap-1.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-[10px] font-semibold uppercase backdrop-blur-sm">
-                          {(post.author?.username || "?").slice(0, 1)}
+                      {post.author?.username ? (
+                        <Link
+                          to={`/artist/${post.author.id}`}
+                          className="flex items-center gap-1.5 transition-opacity hover:opacity-80"
+                        >
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-[10px] font-semibold uppercase backdrop-blur-sm">
+                            {post.author.username.slice(0, 1)}
+                          </span>
+                          {post.author.username}
+                        </Link>
+                      ) : (
+                        <span className="flex items-center gap-1.5">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-[10px] font-semibold uppercase backdrop-blur-sm">
+                            ?
+                          </span>
+                          Анонім
                         </span>
-                        {post.author?.username}
-                      </span>
+                      )}
                       <span className="opacity-50">·</span>
                       <span className="italic">
                         {post.date

@@ -4,24 +4,46 @@ import PostCard from "../../components/PostCard";
 import Button from "../../components/ui/Button";
 import AnimateOnView from "../../components/AnimateOnView";
 import Seo from "../../components/Seo";
-import { useGetApiPosts } from "../../api/posts/posts";
-import type { Post } from "../../api/blogAPI.schemas";
 import Loader from "../../components/ui/Loader";
+import { useGetApiPosts } from "../../api/posts/posts";
+import { useGetApiArtists } from "../../api/artists/artists";
+import type { Post, User } from "../../api/blogAPI.schemas";
 import { unsplash } from "../../constants/unsplashPlaceholders";
 import { useScrollParallax, useMouseParallax } from "../../hooks/useParallax";
 
 const stats = [
-  { value: "8+", label: "років досвіду" },
-  { value: "500+", label: "щасливих клієнтів" },
-  { value: "150+", label: "авторських гідів" },
-  { value: "40+", label: "тренд-репортів" },
+  { value: "50+", label: "візажистів" },
+  { value: "1000+", label: "задоволених клієнтів" },
+  { value: "200+", label: "статей та гідів" },
+  { value: "5+", label: "спеціалізацій" },
 ];
 
 const valueProps = [
   {
-    title: "Покрокові гіди",
-    description:
-      "Детальні туторіали з відео та фото для кожного етапу макіяжу.",
+    title: "Профілі та портфоліо",
+    description: "Кожен майстер має особисту сторінку з галереєю робіт та детальним профілем.",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Запис на консультацію",
+    description: "Напряму запишіться до обраного майстра через зручну форму на його сторінці.",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    ),
+  },
+  {
+    title: "Гіди та поради",
+    description: "Читайте авторські статті про макіяж, догляд та тренди від наших майстрів.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
@@ -29,35 +51,48 @@ const valueProps = [
     ),
   },
   {
-    title: "Огляди косметики",
-    description: "Чесні думки про продукти — від бюджетних до лакшері-лімітованих.",
+    title: "Перевірені майстри",
+    description: "Кожен візажист верифікований і може ділитися знаннями та портфоліо.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Догляд за шкірою",
-    description: "Спеціалізовані поради для різних типів шкіри й потреб.",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 2a7 7 0 0 0-7 7c0 3 2 6 7 13 5-7 7-10 7-13a7 7 0 0 0-7-7Z" />
-        <circle cx="12" cy="9" r="2.5" />
-      </svg>
-    ),
-  },
-  {
-    title: "Тренди сезону",
-    description: "Що зараз у моді — з подіумів, редакторів і TikTok.",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M3 17 9 11l4 4 8-8" />
-        <path d="M14 7h7v7" />
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
       </svg>
     ),
   },
 ];
+
+const ArtistMiniCard = ({ artist }: { artist: User }) => (
+  <Link
+    to={`/artist/${artist.id}`}
+    className="group flex flex-col items-center gap-3 rounded-2xl border border-border/25 bg-surface p-5 shadow-sm ring-1 ring-black/5 transition-all duration-500 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl dark:border-border-dark/35 dark:bg-surface-dark dark:ring-white/5"
+  >
+    {artist.avatar ? (
+      <img
+        src={artist.avatar}
+        alt={artist.username}
+        className="h-20 w-20 rounded-full border-2 border-primary/25 object-cover shadow-md transition-transform duration-500 group-hover:scale-105 dark:border-primary-light/25"
+        loading="lazy"
+      />
+    ) : (
+      <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/25 bg-gradient-to-br from-primary to-primary-hover shadow-md dark:border-primary-light/25">
+        <span className="text-2xl font-semibold text-white">
+          {artist.username?.slice(0, 1).toUpperCase()}
+        </span>
+      </div>
+    )}
+    <div className="text-center">
+      <p className="font-semibold text-text transition-colors group-hover:text-primary dark:text-text-light dark:group-hover:text-primary-light">
+        {artist.username}
+      </p>
+      {artist.specializations && artist.specializations.length > 0 && (
+        <p className="mt-0.5 text-xs text-text-muted dark:text-text-muted-dark line-clamp-1">
+          {artist.specializations.slice(0, 2).join(" · ")}
+        </p>
+      )}
+    </div>
+  </Link>
+);
 
 const HomePage = () => {
   const {
@@ -69,6 +104,8 @@ const HomePage = () => {
     sort: "date-desc",
   });
 
+  const { data: artistsResponse } = useGetApiArtists();
+  const artists = (artistsResponse?.data || []).slice(0, 6);
   const posts = response?.data.posts || [];
 
   const heroImage = useScrollParallax<HTMLDivElement>({ speed: 0.35, max: 90 });
@@ -77,11 +114,13 @@ const HomePage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Головна | Блог візажиста Марії"
-        description="Натхнення, поради та тренди макіяжу від професіонала. Відкрийте для себе світ краси разом з Марією!"
+        title="GlowHub — Платформа для візажистів"
+        description="GlowHub — знайдіть свого ідеального візажиста, запишіться на консультацію та читайте авторські гіди з макіяжу від провідних майстрів."
         image={unsplash.makeupFlatlay.og}
         url={typeof window !== "undefined" ? window.location.href : undefined}
       />
+
+      {/* Hero */}
       <section
         ref={heroStage.ref}
         className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-b border-border/20 bg-surface dark:border-border-dark/25 dark:bg-surface-dark"
@@ -121,28 +160,27 @@ const HomePage = () => {
                   className="inline-flex h-2 w-2 rounded-full bg-primary"
                   style={{ animation: "tickerPulse 2.4s ease-out infinite" }}
                 />
-                Візаж · Натхнення · Блог
+                Платформа для візажистів
               </p>
             </AnimateOnView>
             <AnimateOnView delay={80}>
               <h1 className="mb-5 font-display text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
-                <span className="gradient-text">Блог візажиста</span>
+                <span className="gradient-text">GlowHub</span>
               </h1>
             </AnimateOnView>
             <AnimateOnView delay={140}>
               <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-text-muted sm:text-xl lg:mx-0 dark:text-text-muted-dark">
-                Натхнення, поради та тренди макіяжу від професіонала. Відкрийте
-                для себе світ краси разом зі мною!
+                Знайдіть свого ідеального майстра, переглядайте портфоліо та записуйтеся на консультацію в кілька кліків.
               </p>
             </AnimateOnView>
             <AnimateOnView delay={200}>
               <p className="mb-10 text-center text-sm font-medium tracking-[0.22em] text-text-muted dark:text-text-muted-dark lg:text-left">
-                ГІДИ · ОГЛЯДИ · ДОГЛЯД · ТРЕНДИ
+                ВІЗАЖИСТИ · ПОРТФОЛІО · ЗАПИСИ · БЛОГ
               </p>
             </AnimateOnView>
             <AnimateOnView delay={260}>
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-                <Link to="/blog">
+                <Link to="/artists">
                   <Button
                     size="lg"
                     className="rounded-full px-8 shadow-md"
@@ -153,12 +191,12 @@ const HomePage = () => {
                       </svg>
                     }
                   >
-                    Перейти до блогу
+                    Знайти візажиста
                   </Button>
                 </Link>
-                <Link to="/about">
+                <Link to="/blog">
                   <Button size="lg" variant="outline" className="rounded-full px-8">
-                    Познайомитись
+                    Читати блог
                   </Button>
                 </Link>
               </div>
@@ -185,11 +223,10 @@ const HomePage = () => {
               >
                 <img
                   src={unsplash.makeupFlatlay.hero}
-                  alt="Косметика та макіяж"
+                  alt="Візажист за роботою"
                   width={1920}
                   height={2400}
                   decoding="async"
-
                   className="aspect-[4/5] w-full scale-[1.06] object-cover sm:aspect-[5/6]"
                   style={{
                     transform: `translateY(${heroImage.offset * 0.1}px)`,
@@ -220,10 +257,10 @@ const HomePage = () => {
                   </span>
                   <div>
                     <p className="font-semibold text-primary dark:text-primary-light">
-                      4.9/5
+                      50+ майстрів
                     </p>
                     <p className="text-[11px] text-text-muted dark:text-text-muted-dark">
-                      Оцінка читачів
+                      на платформі
                     </p>
                   </div>
                 </div>
@@ -248,51 +285,40 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl items-center gap-14 px-4 py-20 md:grid-cols-2 md:gap-16">
-        <AnimateOnView delay={0} variant="slide-right">
-          <div className="relative">
-            <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary-light/50 via-transparent to-primary/20 blur-2xl" />
-            <img
-              src={unsplash.cosmeticsArrangement.showcase}
-              alt="Косметика та аксесуари для макіяжу"
-              width={1600}
-              height={1200}
-              decoding="async"
-              className="h-80 w-full rounded-3xl border-2 border-primary-light/60 object-cover shadow-xl ring-4 ring-primary-light/20 md:h-96"
-            />
-          </div>
-        </AnimateOnView>
-        <AnimateOnView delay={150} variant="slide-left">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
-              Про автора
-            </p>
-            <h2 className="mb-4 font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
-              Привіт, я Марія
-            </h2>
-            <p className="mb-4 text-lg leading-relaxed text-text dark:text-text-muted-dark">
-              Професійний візажист з 8-річним досвідом. Моя місія — допомогти
-              кожній жінці відчути себе впевненою та красивою. У цьому блозі я
-              ділюся секретами, лайфхаками та натхненням для створення
-              ідеального образу.
-            </p>
-            <ul className="list-disc space-y-2 pl-5 text-text-muted marker:text-primary dark:text-text-muted-dark dark:marker:text-primary-light">
-              <li>Покрокові гіди та туторіали</li>
-              <li>Чесні огляди косметики</li>
-              <li>Поради для різних типів шкіри</li>
-              <li>Тренди та натхнення</li>
-            </ul>
-            <div className="mt-6">
-              <Link to="/about">
-                <Button variant="outline" className="rounded-full px-6">
-                  Дізнатися більше
-                </Button>
+      {/* Featured artists */}
+      {artists.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <AnimateOnView delay={0}>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
+                  Наші майстри
+                </p>
+                <h2 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
+                  Візажисти платформи
+                </h2>
+              </div>
+            </AnimateOnView>
+            <AnimateOnView delay={120}>
+              <Link
+                to="/artists"
+                className="animated-link text-sm font-semibold text-primary transition-colors hover:text-primary-hover dark:text-primary-light"
+              >
+                Всі візажисти →
               </Link>
-            </div>
+            </AnimateOnView>
           </div>
-        </AnimateOnView>
-      </section>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {artists.map((artist: User, idx: number) => (
+              <AnimateOnView key={artist.id} delay={idx * 70} variant="scale">
+                <ArtistMiniCard artist={artist} />
+              </AnimateOnView>
+            ))}
+          </div>
+        </section>
+      )}
 
+      {/* Value props */}
       <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 bg-primary-light/25 px-4 py-20 dark:bg-primary/10">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
@@ -305,13 +331,12 @@ const HomePage = () => {
         <div className="relative mx-auto max-w-6xl">
           <AnimateOnView delay={0}>
             <h2 className="mb-4 text-center font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
-              Чому варто підписатися
+              Чому обирають GlowHub
             </h2>
           </AnimateOnView>
           <AnimateOnView delay={80}>
             <p className="mx-auto mb-14 max-w-2xl text-center text-text-muted dark:text-text-muted-dark">
-              Ексклюзивні гіди, розпакування новинок та поради, зібрані з років
-              практики у красивому, дбайливо продуманому форматі.
+              Зручний простір для майстрів і клієнтів — профілі, портфоліо, записи та авторські статті в одному місці.
             </p>
           </AnimateOnView>
           <div className="grid auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -334,6 +359,50 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* About platform section */}
+      <section className="mx-auto grid max-w-5xl items-center gap-14 px-4 py-20 md:grid-cols-2 md:gap-16">
+        <AnimateOnView delay={0} variant="slide-right">
+          <div className="relative">
+            <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary-light/50 via-transparent to-primary/20 blur-2xl" />
+            <img
+              src={unsplash.cosmeticsArrangement.showcase}
+              alt="Косметика та аксесуари для макіяжу"
+              width={1600}
+              height={1200}
+              decoding="async"
+              className="h-80 w-full rounded-3xl border-2 border-primary-light/60 object-cover shadow-xl ring-4 ring-primary-light/20 md:h-96"
+            />
+          </div>
+        </AnimateOnView>
+        <AnimateOnView delay={150} variant="slide-left">
+          <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80 dark:text-primary-light/80">
+              Про платформу
+            </p>
+            <h2 className="mb-4 font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
+              Місце де таланти зустрічають клієнтів
+            </h2>
+            <p className="mb-4 text-lg leading-relaxed text-text dark:text-text-muted-dark">
+              GlowHub — це платформа, де кожен візажист може створити власне портфоліо, публікувати статті та отримувати записи від клієнтів. А клієнти легко знаходять свого ідеального майстра.
+            </p>
+            <ul className="list-disc space-y-2 pl-5 text-text-muted marker:text-primary dark:text-text-muted-dark dark:marker:text-primary-light">
+              <li>Власна сторінка з галереєю для кожного майстра</li>
+              <li>Зручна система запису на консультацію</li>
+              <li>Авторські статті та гіди з макіяжу</li>
+              <li>Спільнота перевірених професіоналів</li>
+            </ul>
+            <div className="mt-6">
+              <Link to="/about">
+                <Button variant="outline" className="rounded-full px-6">
+                  Дізнатися більше
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </AnimateOnView>
+      </section>
+
+      {/* Latest posts */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <AnimateOnView delay={0}>
@@ -342,7 +411,7 @@ const HomePage = () => {
                 Свіжий контент
               </p>
               <h2 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
-                Останні пости
+                Останні статті
               </h2>
             </div>
           </AnimateOnView>
@@ -361,7 +430,7 @@ const HomePage = () => {
           </div>
         ) : error ? (
           <div className="rounded-2xl border border-dashed border-error/40 bg-error/5 p-8 text-center text-error">
-            Не вдалося завантажити пости. Спробуйте пізніше.
+            Не вдалося завантажити статті. Спробуйте пізніше.
           </div>
         ) : (
           <div className="grid auto-rows-fr grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -387,13 +456,14 @@ const HomePage = () => {
           <AnimateOnView delay={200}>
             <Link to="/blog">
               <Button className="rounded-full px-8 shadow-md">
-                Дивитися всі пости
+                Дивитися всі статті
               </Button>
             </Link>
           </AnimateOnView>
         </div>
       </section>
 
+      {/* CTA */}
       <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-t border-border/20 bg-surface py-16 dark:border-border-dark/30 dark:bg-surface-dark">
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -405,29 +475,27 @@ const HomePage = () => {
         />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6">
           <AnimateOnView delay={0}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-light/25 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary dark:border-primary/35 dark:bg-primary/15 dark:text-primary-light">
-              Відгук
-            </span>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl dark:text-primary-light">
+              Готові знайти свого майстра?
+            </h2>
           </AnimateOnView>
-          <AnimateOnView delay={120}>
-            <p className="font-display text-2xl font-medium leading-relaxed text-text sm:text-3xl dark:text-text-light">
-              «Марія пояснює техніки так, що їх можна повторити вдома —
-              раптово макіяж перестав бути страшним, а став творчістю.»
+          <AnimateOnView delay={100}>
+            <p className="text-lg text-text-muted dark:text-text-muted-dark">
+              Перегляньте портфоліо наших майстрів та запишіться на консультацію прямо зараз.
             </p>
           </AnimateOnView>
-          <AnimateOnView delay={200}>
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-sm font-semibold text-white">
-                А
-              </span>
-              <div className="text-left">
-                <p className="font-semibold text-primary dark:text-primary-light">
-                  Анна К.
-                </p>
-                <p className="text-xs text-text-muted dark:text-text-muted-dark">
-                  Постійна читачка
-                </p>
-              </div>
+          <AnimateOnView delay={180}>
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link to="/artists">
+                <Button className="rounded-full px-8" size="lg">
+                  Знайти візажиста
+                </Button>
+              </Link>
+              <Link to="/gallery">
+                <Button variant="outline" className="rounded-full px-8" size="lg">
+                  Галерея робіт
+                </Button>
+              </Link>
             </div>
           </AnimateOnView>
         </div>

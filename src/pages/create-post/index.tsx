@@ -15,7 +15,7 @@ const CreatePost = () => {
     mutation: {
       onSuccess: () => {
         navigate("/blog");
-        toast.success("Пост успішно створено");
+        toast.success("Пост відправлено на модерацію");
       },
       onError: () => {
         toast.error("Помилка при створенні поста");
@@ -53,6 +53,6 @@ const CreatePost = () => {
   );
 };
 
-const AuthenticatedCreatePost = withAuth(CreatePost, ["admin", "writer"]);
+const AuthenticatedCreatePost = withAuth(CreatePost, ["writer"]);
 
 export default AuthenticatedCreatePost;

@@ -24,8 +24,8 @@ const Seo: React.FC<SeoProps> = ({ title, description, image, url, type = "websi
     {image && <meta name="twitter:image" content={image} />}
     <link rel="canonical" href={url} />
     <meta name="robots" content="index, follow" />
-    <meta name="author" content="Марія, візажист" />
-    <meta name="keywords" content="макіяж, візажист, блог, краса, догляд, тренди, косметика, уроки макіяжу, поради, Марія" />
+    <meta name="author" content="GlowHub" />
+    <meta name="keywords" content="макіяж, візажист, платформа, краса, догляд, тренди, косметика, уроки макіяжу, поради, портфоліо, запис на консультацію, GlowHub" />
     {children}
   </Helmet>
 );

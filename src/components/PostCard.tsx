@@ -12,6 +12,7 @@ interface PostCardProps {
   className?: string;
   imageUrl?: string;
   date?: string;
+  isPreview?: boolean;
 }
 
 const PostCard: React.FC<PostCardProps> = ({
@@ -22,6 +23,7 @@ const PostCard: React.FC<PostCardProps> = ({
   className = "",
   imageUrl,
   date,
+  isPreview = false,
 }) => {
   const Wrapper: React.ElementType = href ? Link : "div";
   const wrapperProps = href ? { to: href } : {};
@@ -67,33 +69,35 @@ const PostCard: React.FC<PostCardProps> = ({
       <p className="mb-5 line-clamp-3 flex-1 leading-relaxed text-text-muted dark:text-text-muted-dark">
         {excerpt}
       </p>
-      <div
-        className="mt-auto flex flex-wrap items-center gap-3"
-        onClick={(e) => e.preventDefault()}
-      >
-        <Button
-          size="sm"
-          rightIcon={
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          }
+      {!isPreview && (
+        <div
+          className="mt-auto flex flex-wrap items-center gap-3"
+          onClick={(e) => e.preventDefault()}
         >
-          Читати
-        </Button>
-        <ShareButton href={shareHref} size="sm" />
-      </div>
+          <Button
+            size="sm"
+            rightIcon={
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            }
+          >
+            Читати
+          </Button>
+          <ShareButton href={shareHref} size="sm" />
+        </div>
+      )}
     </Wrapper>
   );
 };

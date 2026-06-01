@@ -4,9 +4,11 @@ interface PopupProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  /** For image lightboxes — use almost full viewport width */
+  wide?: boolean;
 }
 
-const Popup: React.FC<PopupProps> = ({ open, onClose, children }) => {
+const Popup: React.FC<PopupProps> = ({ open, onClose, children, wide }) => {
   const [mounted, setMounted] = useState(open);
   const [visible, setVisible] = useState(false);
 
@@ -39,9 +41,8 @@ const Popup: React.FC<PopupProps> = ({ open, onClose, children }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 ease-out ${
-        visible ? "opacity-100" : "opacity-0"
-      }`}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 ease-out ${visible ? "opacity-100" : "opacity-0"
+        }`}
       aria-modal="true"
       role="dialog"
     >
@@ -51,9 +52,8 @@ const Popup: React.FC<PopupProps> = ({ open, onClose, children }) => {
         aria-hidden
       />
       <div
-        className={`relative flex w-full max-w-3xl items-center justify-center p-0 transition-[opacity,transform] duration-200 ease-out ${
-          visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0"
-        }`}
+        className={`relative flex w-full items-center justify-center p-0 transition-[opacity,transform] duration-200 ease-out ${wide ? "max-w-[min(100vw-1rem,1200px)]" : "max-w-3xl"
+          } ${visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0"}`}
         onClick={(e) => e.stopPropagation()}
       >
         <button

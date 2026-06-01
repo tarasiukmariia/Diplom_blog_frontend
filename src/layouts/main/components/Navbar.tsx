@@ -25,8 +25,10 @@ function useNavActive() {
         !pathname.startsWith("/post/create") &&
         !pathname.startsWith("/post/edit")),
     about: pathname === "/about",
-    gallery: pathname === "/gallery",
+    artists: pathname === "/artists" || pathname.startsWith("/artist/"),
     complaints: pathname === "/complaints",
+    moderation: pathname === "/moderation",
+    bookings: pathname === "/bookings",
     createPost: pathname === "/post/create" || /^\/post\/edit\//.test(pathname),
   };
 }
@@ -57,14 +59,42 @@ const NavTabLink = ({
   </Link>
 );
 
-const UserBadge = ({ username }: { username: string }) => (
-  <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-sm font-medium text-primary shadow-sm dark:border-primary/30 dark:bg-secondary-dark dark:text-primary-light">
-    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold uppercase text-primary dark:bg-primary/30 dark:text-primary-light">
-      {username.slice(0, 1)}
-    </span>
-    <span className="max-w-[9rem] truncate">{username}</span>
-  </span>
-);
+const UserBadge = ({
+  username,
+  avatar,
+}: {
+  username: string;
+  avatar?: string;
+}) => {
+  const cls =
+    "inline-flex items-center gap-2 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-sm font-medium text-primary shadow-sm dark:border-primary/30 dark:bg-secondary-dark dark:text-primary-light";
+
+  const inner = (
+    <>
+      {avatar ? (
+        <img
+          src={avatar}
+          alt={username}
+          className="h-6 w-6 rounded-full object-cover"
+        />
+      ) : (
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold uppercase text-primary dark:bg-primary/30 dark:text-primary-light">
+          {username.slice(0, 1)}
+        </span>
+      )}
+      <span className="max-w-[9rem] truncate">{username}</span>
+    </>
+  );
+
+  return (
+    <Link
+      to="/me"
+      className={`${cls} transition-colors hover:border-primary/50 hover:bg-secondary/80 dark:hover:border-primary/50`}
+    >
+      {inner}
+    </Link>
+  );
+};
 
 const Navbar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -113,38 +143,41 @@ const Navbar = () => {
               aria-hidden
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-base font-semibold text-white shadow-[0_6px_20px_-10px_rgba(164,143,122,0.8)] transition-transform duration-500 group-hover:-rotate-6"
             >
-              M
+              G
             </span>
             <span className="gradient-text font-display text-xl font-semibold tracking-tight sm:text-2xl">
-              MyBlog
+              GlowHub
             </span>
           </Link>
         </div>
         <div className="hidden items-center gap-1 lg:flex">
+          <NavTabLink to="/artists" active={navActive.artists}>
+            Візажисти
+          </NavTabLink>
           <NavTabLink to="/blog" active={navActive.blog}>
             Блог
           </NavTabLink>
           <NavTabLink to="/about" active={navActive.about}>
-            Про мене
-          </NavTabLink>
-          <NavTabLink to="/gallery" active={navActive.gallery}>
-            Галерея
+            Про платформу
           </NavTabLink>
           {accessToken && user?.role === UserRole.admin && (
             <NavTabLink to="/complaints" active={navActive.complaints}>
               Скарги
             </NavTabLink>
           )}
-          {accessToken &&
-            (user?.role === UserRole.writer ||
-              user?.role === UserRole.admin) && (
-              <NavTabLink to="/post/create" active={navActive.createPost}>
-                Створити пост
+          {accessToken && user?.role === UserRole.admin && (
+            <NavTabLink to="/moderation" active={navActive.moderation}>
+              Модерація
+            </NavTabLink>
+          )}
+          {accessToken && user?.role === UserRole.writer && (
+              <NavTabLink to="/bookings" active={navActive.bookings}>
+                Записи
               </NavTabLink>
-            )}
+          )}
           {user?.username && accessToken ? (
             <div className="ml-1 flex items-center gap-2 pl-2">
-              <UserBadge username={user.username} />
+              <UserBadge username={user.username} avatar={user.avatar} />
               <Button
                 variant="outline"
                 onClick={() => logout.mutate()}
@@ -181,6 +214,14 @@ const Navbar = () => {
       </nav>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
         <NavTabLink
+          to="/artists"
+          active={navActive.artists}
+          onClick={() => setSidebarOpen(false)}
+          className="w-full justify-start"
+        >
+          Візажисти
+        </NavTabLink>
+        <NavTabLink
           to="/blog"
           active={navActive.blog}
           onClick={() => setSidebarOpen(false)}
@@ -194,15 +235,7 @@ const Navbar = () => {
           onClick={() => setSidebarOpen(false)}
           className="w-full justify-start"
         >
-          Про мене
-        </NavTabLink>
-        <NavTabLink
-          to="/gallery"
-          active={navActive.gallery}
-          onClick={() => setSidebarOpen(false)}
-          className="w-full justify-start"
-        >
-          Галерея
+          Про платформу
         </NavTabLink>
         {accessToken && user?.role === UserRole.admin && (
           <NavTabLink
@@ -214,20 +247,29 @@ const Navbar = () => {
             Скарги
           </NavTabLink>
         )}
-        {accessToken &&
-          (user?.role === UserRole.writer || user?.role === UserRole.admin) && (
+        {accessToken && user?.role === UserRole.admin && (
+          <NavTabLink
+            to="/moderation"
+            active={navActive.moderation}
+            onClick={() => setSidebarOpen(false)}
+            className="w-full justify-start"
+          >
+            Модерація
+          </NavTabLink>
+        )}
+        {accessToken && user?.role === UserRole.writer && (
             <NavTabLink
-              to="/post/create"
-              active={navActive.createPost}
+              to="/bookings"
+              active={navActive.bookings}
               onClick={() => setSidebarOpen(false)}
               className="w-full justify-start"
             >
-              Створити пост
+              Записи
             </NavTabLink>
-          )}
+        )}
         {accessToken && !isLoading ? (
           <div className="mt-2 flex flex-col gap-3 border-t border-border/30 pt-4 dark:border-border-dark/40">
-            <UserBadge username={user?.username || ""} />
+            <UserBadge username={user?.username || ""} avatar={user?.avatar} />
             <Button
               variant="outline"
               className="w-full justify-center"

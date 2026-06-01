@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import MainLayout from "../../layouts/main/MainLayout";
 import PostCard from "../../components/PostCard";
 import AnimateOnView from "../../components/AnimateOnView";
@@ -6,24 +7,29 @@ import FilterSort from "./components/FilterSort";
 import { PostCardSkeleton } from "../../components/ui/Skeleton";
 import Loader from "../../components/ui/Loader";
 import Seo from "../../components/Seo";
+import Button from "../../components/ui/Button";
 import { useGetApiPosts } from "../../api/posts/posts";
-import { GetApiPostsSort } from "../../api/blogAPI.schemas";
+import { GetApiPostsSort, UserRole } from "../../api/blogAPI.schemas";
 import type { Post } from "../../api/blogAPI.schemas";
 import useDebounce from "../../hooks/useDebounce";
 import { useAuthStore } from "../../store/auth";
 import { useGetApiUserMe } from "../../api/users/users";
+import { useGetApiArtists } from "../../api/artists/artists";
 import { defaultPostCardImage } from "../../constants/unsplashPlaceholders";
 
 const BlogPage = () => {
+  const [searchParams] = useSearchParams();
+  const authorIdFromUrl = searchParams.get("authorId") || "";
   const [search, setSearch] = useState("");
-  const [author, setAuthor] = useState("");
+  const [authorId, setAuthorId] = useState(authorIdFromUrl);
+  const [authorName, setAuthorName] = useState("");
   const [sort, setSort] = useState<GetApiPostsSort>("date-desc");
   const [page, setPage] = useState(1);
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [totalPosts, setTotalPosts] = useState(0);
 
   const debouncedSearch = useDebounce(search, 300);
-  const debouncedAuthor = useDebounce(author, 300);
+  const debouncedAuthorName = useDebounce(authorName, 300);
 
   const { guestMode } = useAuthStore();
 
@@ -35,6 +41,42 @@ const BlogPage = () => {
   });
 
   const user = userData?.data;
+  const { data: artistsData } = useGetApiArtists();
+  const authors = useMemo(
+    () => (artistsData?.data || []).filter((artist) => artist.role === UserRole.writer),
+    [artistsData],
+  );
+
+  useEffect(() => {
+    setAuthorId(authorIdFromUrl);
+    if (!authorIdFromUrl) {
+      setAuthorName("");
+    }
+  }, [authorIdFromUrl]);
+
+  useEffect(() => {
+    if (!authorIdFromUrl) return;
+
+    const author = authors.find((item) => item.id === authorIdFromUrl);
+    if (author?.username) {
+      setAuthorName(author.username);
+    }
+  }, [authorIdFromUrl, authors]);
+
+  const matchingAuthorIds = useMemo(() => {
+    const normalizedAuthorName = debouncedAuthorName.trim().toLowerCase();
+    if (!normalizedAuthorName || authorId) return [];
+
+    return authors
+      .filter((author) =>
+        author.username?.toLowerCase().includes(normalizedAuthorName),
+      )
+      .map((author) => author.id)
+      .filter((id): id is string => Boolean(id));
+  }, [authorId, authors, debouncedAuthorName]);
+
+  const noAuthorMatches =
+    !!debouncedAuthorName.trim() && !authorId && matchingAuthorIds.length === 0;
 
   const {
     data: postsData,
@@ -43,15 +85,27 @@ const BlogPage = () => {
     refetch,
   } = useGetApiPosts({
     search: debouncedSearch,
-    author: debouncedAuthor,
+    authorId: authorId || undefined,
+    authorIds:
+      !authorId && matchingAuthorIds.length > 0
+        ? matchingAuthorIds.join(",")
+        : undefined,
     sort,
     page,
     limit: 10,
+  }, {
+    query: { enabled: !noAuthorMatches },
   });
 
   const hasMore = !!totalPosts && allPosts.length < totalPosts;
 
   useEffect(() => {
+    if (noAuthorMatches) {
+      setTotalPosts(0);
+      setAllPosts([]);
+      return;
+    }
+
     const posts = postsData?.data.posts || [];
     const total = postsData?.data.total || 0;
     setTotalPosts(total);
@@ -61,11 +115,11 @@ const BlogPage = () => {
     } else {
       setAllPosts((prev) => [...prev, ...posts]);
     }
-  }, [postsData, page]);
+  }, [noAuthorMatches, postsData, page]);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, debouncedAuthor, sort]);
+  }, [debouncedSearch, authorId, matchingAuthorIds, sort]);
 
   const observer = useRef<IntersectionObserver | null>(null);
   const lastPostRef = useRef<HTMLDivElement | null>(null);
@@ -83,11 +137,22 @@ const BlogPage = () => {
 
   const handleReset = () => {
     setSearch("");
-    setAuthor("");
+    setAuthorId("");
+    setAuthorName("");
     setSort("date-desc");
     setPage(1);
     setAllPosts([]);
     refetch();
+  };
+
+  const handleAuthorNameChange = (value: string) => {
+    setAuthorName(value);
+    setAuthorId("");
+  };
+
+  const handleAuthorSelect = (id: string, name: string) => {
+    setAuthorId(id);
+    setAuthorName(name);
   };
 
   const isInitialLoad = isLoading && !allPosts.length;
@@ -95,7 +160,7 @@ const BlogPage = () => {
   return (
     <MainLayout>
       <Seo
-        title="Блог | Візажист Марія"
+        title="Блог | GlowHub"
         description="Читайте корисні статті, поради, огляди та тренди макіяжу від професійного візажиста Марії."
         image={defaultPostCardImage}
         url={typeof window !== "undefined" ? window.location.href : undefined}
@@ -121,16 +186,27 @@ const BlogPage = () => {
               візажиста. Все, що потрібно знати про красу.
             </p>
           </AnimateOnView>
+          {user?.role === UserRole.writer && (
+            <AnimateOnView delay={220}>
+              <div className="mt-6">
+                <Link to="/post/create">
+                  <Button variant="primary">Написати статтю</Button>
+                </Link>
+              </div>
+            </AnimateOnView>
+          )}
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-6xl pb-8 pt-6 sm:pt-8">
         <FilterSort
           search={search}
-          author={author}
+          authorName={authorName}
+          authorOptions={authors}
           sort={sort as string}
           onSearchChange={setSearch}
-          onAuthorChange={setAuthor}
+          onAuthorNameChange={handleAuthorNameChange}
+          onAuthorSelect={handleAuthorSelect}
           onSortChange={(value) => setSort(value as GetApiPostsSort)}
           onReset={handleReset}
           user={user}

@@ -1,4 +1,6 @@
-
+/**
+ *
+ */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   DataTag,
@@ -17,13 +19,16 @@ import type {
 
 import type {
   Gallery,
+  GetApiGalleryParams,
   PostApiGalleryUploadBody,
   UploadToGalleryResponse,
 } from "../blogAPI.schemas";
 
 import { customInstance } from ".././custom-instance";
 
-
+/**
+ * @summary Upload an image to the gallery
+ */
 export const postApiGalleryUpload = (
   postApiGalleryUploadBody: PostApiGalleryUploadBody,
   signal?: AbortSignal,
@@ -85,7 +90,9 @@ export type PostApiGalleryUploadMutationResult = NonNullable<
 export type PostApiGalleryUploadMutationBody = PostApiGalleryUploadBody;
 export type PostApiGalleryUploadMutationError = unknown;
 
-
+/**
+ * @summary Upload an image to the gallery
+ */
 export const usePostApiGalleryUpload = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -106,34 +113,43 @@ export const usePostApiGalleryUpload = <TError = unknown, TContext = unknown>(
 
   return useMutation(mutationOptions, queryClient);
 };
-
-export const getApiGallery = (signal?: AbortSignal) => {
+/**
+ * @summary Get gallery images
+ */
+export const getApiGallery = (
+  params?: GetApiGalleryParams,
+  signal?: AbortSignal,
+) => {
   return customInstance<Gallery[]>({
     url: `/api/gallery`,
     method: "GET",
+    params,
     signal,
   });
 };
 
-export const getGetApiGalleryQueryKey = () => {
-  return [`/api/gallery`] as const;
+export const getGetApiGalleryQueryKey = (params?: GetApiGalleryParams) => {
+  return [`/api/gallery`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetApiGalleryQueryOptions = <
   TData = Awaited<ReturnType<typeof getApiGallery>>,
   TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
-  >;
-}) => {
+>(
+  params?: GetApiGalleryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
+    >;
+  },
+) => {
   const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiGalleryQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetApiGalleryQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiGallery>>> = ({
     signal,
-  }) => getApiGallery(signal);
+  }) => getApiGallery(params, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getApiGallery>>,
@@ -151,6 +167,7 @@ export function useGetApiGallery<
   TData = Awaited<ReturnType<typeof getApiGallery>>,
   TError = unknown,
 >(
+  params: undefined | GetApiGalleryParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
@@ -172,6 +189,7 @@ export function useGetApiGallery<
   TData = Awaited<ReturnType<typeof getApiGallery>>,
   TError = unknown,
 >(
+  params?: GetApiGalleryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
@@ -193,6 +211,7 @@ export function useGetApiGallery<
   TData = Awaited<ReturnType<typeof getApiGallery>>,
   TError = unknown,
 >(
+  params?: GetApiGalleryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
@@ -202,12 +221,15 @@ export function useGetApiGallery<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-
+/**
+ * @summary Get gallery images
+ */
 
 export function useGetApiGallery<
   TData = Awaited<ReturnType<typeof getApiGallery>>,
   TError = unknown,
 >(
+  params?: GetApiGalleryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getApiGallery>>, TError, TData>
@@ -217,7 +239,7 @@ export function useGetApiGallery<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getGetApiGalleryQueryOptions(options);
+  const queryOptions = getGetApiGalleryQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -228,3 +250,77 @@ export function useGetApiGallery<
 
   return query;
 }
+
+/**
+ * @summary Delete a gallery image
+ */
+export const deleteApiGalleryId = (id: string) => {
+  return customInstance<null>({ url: `/api/gallery/${id}`, method: "DELETE" });
+};
+
+export const getDeleteApiGalleryIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteApiGalleryId>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteApiGalleryId>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteApiGalleryId"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteApiGalleryId>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteApiGalleryId(id);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteApiGalleryIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteApiGalleryId>>
+>;
+
+export type DeleteApiGalleryIdMutationError = unknown;
+
+/**
+ * @summary Delete a gallery image
+ */
+export const useDeleteApiGalleryId = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteApiGalleryId>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteApiGalleryId>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationOptions = getDeleteApiGalleryIdMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};

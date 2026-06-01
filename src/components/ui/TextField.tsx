@@ -59,7 +59,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             {...props}
           />
           {rightIcon && (
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-primary/70 dark:text-primary-light/70">
+            <span className="absolute inset-y-0 right-3 z-10 flex items-center text-primary/70 dark:text-primary-light/70">
               {rightIcon}
             </span>
           )}
