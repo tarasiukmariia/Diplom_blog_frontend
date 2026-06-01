@@ -3,6 +3,9 @@ import type { FormEvent, KeyboardEvent } from "react";
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type { Components } from "react-markdown";
 import toast from "react-hot-toast";
 import { clearAiChat, getAiChat, sendAiChatMessage } from "../../api/chat/chat";
 import type { AiChatMessage } from "../../api/chat/chat";
@@ -32,19 +35,44 @@ const formatMessageTime = (date?: string) => {
   });
 };
 
+const markdownComponents: Partial<Components> = {
+  a: ({ children, node: _node, ...props }) => (
+    <a
+      {...props}
+      className="font-medium text-primary underline decoration-primary/50 underline-offset-2 transition-colors hover:text-primary-hover dark:text-primary-light dark:decoration-primary-light/50 dark:hover:text-primary"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {children}
+    </a>
+  ),
+};
+
 const MessageBubble = ({ message }: { message: AiChatMessage }) => {
   const isUser = message.role === "user";
 
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+        className={`max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
           isUser
             ? "rounded-br-md bg-primary text-text-light"
             : "rounded-bl-md border border-border/25 bg-surface-elevated text-text dark:border-border-dark/35 dark:bg-surface-elevated-dark dark:text-text-light"
         }`}
       >
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        {isUser ? (
+          <p className="whitespace-pre-wrap">{message.content}</p>
+        ) : (
+          <div className="prose prose-sm min-w-0 max-w-none overflow-x-auto [overflow-wrap:anywhere] text-text [word-break:break-word] dark:text-text-light prose-headings:font-display prose-h1:mb-2 prose-h2:mb-1.5 prose-h3:mb-1 prose-p:mb-1.5 prose-p:mt-0 prose-p:leading-relaxed first:prose-p:mt-0 last:prose-p:mb-0 prose-p:text-inherit prose-li:mb-0.5 prose-li:mt-0.5 prose-ul:mb-1.5 prose-ol:mb-1.5 prose-ul:mt-0 prose-ol:mt-0 first:prose-ul:mt-0 first:prose-ol:mt-0 dark:prose-li:marker:text-text-light prose-a:text-inherit prose-headings:font-semibold prose-headings:text-primary prose-headings:leading-tight dark:prose-headings:text-primary-light prose-h1:text-base prose-h2:text-base prose-h3:text-sm prose-blockquote:my-2 prose-blockquote:border-l-primary prose-blockquote:pl-3 prose-blockquote:text-text-muted dark:prose-blockquote:text-text-muted-dark prose-hr:my-3 prose-hr:border-border/30 dark:prose-hr:border-border-dark/50 prose-table:block prose-table:overflow-x-auto prose-th:border prose-td:border prose-th:px-2 prose-td:px-2 prose-th:py-1 prose-td:py-1 dark:prose-th:text-text-light dark:prose-td:text-text-light prose-code:rounded-md prose-code:bg-secondary/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-primary/20 dark:prose-code:text-text-light prose-pre:my-2 prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-border/20 prose-pre:bg-[#181818] prose-pre:p-2.5 prose-pre:text-xs prose-pre:leading-normal prose-pre:text-text-light dark:prose-pre:border-border-dark/30 dark:prose-strong:text-text-light">
+            <ReactMarkdown
+              components={markdownComponents}
+              remarkPlugins={[remarkGfm]}
+              skipHtml
+            >
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
         {message.createdAt && (
           <span
             className={`mt-1 block text-[10px] ${
